@@ -118,6 +118,17 @@ def test_local_file_source_reads_a_snapshot(tmp_path):
     assert snapshot.entry_count == 2
 
 
+def test_local_file_with_a_byte_order_mark_keeps_its_first_entry(tmp_path):
+    """Windows editors and PowerShell's Out-File prepend a UTF-8 BOM. Read as
+    plain utf-8 it was glued to the first domain, which then failed
+    validation, so a one-line list (the NRD fixture) loaded as empty."""
+    path = tmp_path / "feed.txt"
+    path.write_text("evil.test\nbad.test\n", encoding="utf-8-sig")
+
+    snapshot = LocalFileSource("local", str(path)).fetch()
+    assert snapshot.domains == {"evil.test", "bad.test"}
+
+
 def test_a_missing_file_is_an_error_not_an_exception(tmp_path):
     """A feed failure is an operating condition, not a crash."""
     snapshot = LocalFileSource("local", str(tmp_path / "nope.txt")).fetch()

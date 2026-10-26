@@ -152,6 +152,10 @@ class StubUpstream:
         self.sock.bind(("127.0.0.1", 0))
         self.sock.settimeout(0.2)
         self.port = self.sock.getsockname()[1]
+        #: Queries that actually arrived here. Counted at the receiving end,
+        #: independently of the proxy's own records, so "a blocked query
+        #: never reaches upstream" is observed rather than self-reported.
+        self.received = 0
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
 
@@ -165,6 +169,7 @@ class StubUpstream:
                 continue
             except OSError:
                 break
+            self.received += 1
             try:
                 query = parse_query(data)
             except Exception:
@@ -300,11 +305,13 @@ def run_proxy_case(label: str, env_extra: dict, names: list[str],
     print(f"  {label:<22}{len(records):>7}"
           f"{phases['total']['p50']:>9.4f}{phases['total']['p90']:>9.4f}"
           f"{phases['total']['p99']:>9.4f}{added['p50']:>10.4f}"
-          f"   upstream on {upstream_seen}/{len(records)}")
+          f"   upstream on {upstream_seen}/{len(records)} (proxy records), "
+          f"{upstream.received} received at the stub")
 
     return {"mode": "B", "case": label, "queries_stored": len(records),
             "verdicts": verdicts, "phases": phases, "added": added,
-            "queries_with_upstream": upstream_seen}
+            "queries_with_upstream": upstream_seen,
+            "upstream_received_at_stub": upstream.received}
 
 
 def run_mode_b(workdir: Path, queries: int, warmup: int) -> list[dict]:
@@ -408,6 +415,7 @@ def main() -> int:
             {"mode": r["mode"], "case": r["case"],
              "queries_stored": r["queries_stored"],
              "queries_with_upstream": r["queries_with_upstream"],
+             "upstream_received_at_stub": r["upstream_received_at_stub"],
              **{f"total_{k}": v for k, v in r["phases"]["total"].items()
                 if k != "label"},
              **{f"added_{k}": v for k, v in r["added"].items()

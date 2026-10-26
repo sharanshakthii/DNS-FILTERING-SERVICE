@@ -1,0 +1,1543 @@
+{
+  "caveat": "Measured on one machine. Unlike detection accuracy, a timing measurement does not depend on the dataset labels being correct, so these are real measurements of this implementation. They are still hardware-specific: absolute milliseconds will differ elsewhere. Mode B resolves against a loopback stub, not a real resolver, so upstream time is unnaturally small and stable \u2014 which is deliberate, so that added latency is not swamped by internet variance, but it means the total is not a realistic end-user figure. The portable results are the comparisons: the per-module ranking, and added latency relative to a resolution.",
+  "dataset": {
+    "path": "eval_dev.csv",
+    "rows": 720,
+    "sha256": "05687f27ee39e8b12f11a99dc36e44754599b975ef759b436bc29cc5d25f2202"
+  },
+  "generated_at": "2026-10-26T19:07:00.650938+00:00",
+  "machine": "Windows-11-10.0.26200-SP0",
+  "mode_a_engine_only": [
+    {
+      "aggregate_count": 2140,
+      "aggregate_max": 0.0191,
+      "aggregate_mean": 0.0028,
+      "aggregate_min": 0.0013,
+      "aggregate_p50": 0.0026,
+      "aggregate_p90": 0.0031,
+      "aggregate_p99": 0.0056,
+      "aggregate_stdev": 0.0009,
+      "configuration": "none",
+      "mode": "A",
+      "modules": "(none)",
+      "modules_count": 2140,
+      "modules_max": 0.0091,
+      "modules_mean": 0.0003,
+      "modules_min": 0.0001,
+      "modules_p50": 0.0003,
+      "modules_p90": 0.0004,
+      "modules_p99": 0.0006,
+      "modules_stdev": 0.0003,
+      "per_module": {},
+      "per_run": [
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.0175,
+            "mean": 0.0028,
+            "min": 0.0022,
+            "p50": 0.0025,
+            "p90": 0.003,
+            "p99": 0.0055,
+            "stdev": 0.0009
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.0091,
+            "mean": 0.0003,
+            "min": 0.0002,
+            "p50": 0.0003,
+            "p90": 0.0004,
+            "p99": 0.0006,
+            "stdev": 0.0004
+          },
+          "queries": 720,
+          "run": 0,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.0178,
+            "mean": 0.0031,
+            "min": 0.0025,
+            "p50": 0.0029,
+            "p90": 0.0034,
+            "p99": 0.0059,
+            "stdev": 0.0009
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.0191,
+            "mean": 0.0028,
+            "min": 0.0023,
+            "p50": 0.0026,
+            "p90": 0.0031,
+            "p99": 0.0053,
+            "stdev": 0.0009
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.0027,
+            "mean": 0.0003,
+            "min": 0.0002,
+            "p50": 0.0003,
+            "p90": 0.0004,
+            "p99": 0.0006,
+            "stdev": 0.0002
+          },
+          "queries": 720,
+          "run": 1,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.0197,
+            "mean": 0.0031,
+            "min": 0.0026,
+            "p50": 0.0029,
+            "p90": 0.0035,
+            "p99": 0.0057,
+            "stdev": 0.0009
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.0103,
+            "mean": 0.0027,
+            "min": 0.0013,
+            "p50": 0.0025,
+            "p90": 0.0032,
+            "p99": 0.0058,
+            "stdev": 0.0008
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.0026,
+            "mean": 0.0003,
+            "min": 0.0001,
+            "p50": 0.0003,
+            "p90": 0.0004,
+            "p99": 0.0006,
+            "stdev": 0.0002
+          },
+          "queries": 720,
+          "run": 2,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.0105,
+            "mean": 0.003,
+            "min": 0.0015,
+            "p50": 0.0028,
+            "p90": 0.0036,
+            "p99": 0.0061,
+            "stdev": 0.0009
+          }
+        }
+      ],
+      "queries_timed": 2160,
+      "total_count": 2140,
+      "total_max": 0.0197,
+      "total_mean": 0.0031,
+      "total_min": 0.0015,
+      "total_p50": 0.0029,
+      "total_p90": 0.0035,
+      "total_p99": 0.006,
+      "total_stdev": 0.001
+    },
+    {
+      "aggregate_count": 2140,
+      "aggregate_max": 0.2048,
+      "aggregate_mean": 0.0094,
+      "aggregate_min": 0.0045,
+      "aggregate_p50": 0.0081,
+      "aggregate_p90": 0.0123,
+      "aggregate_p99": 0.0234,
+      "aggregate_stdev": 0.0088,
+      "configuration": "ti",
+      "mode": "A",
+      "modules": "ti",
+      "modules_count": 2140,
+      "modules_max": 1.8436,
+      "modules_mean": 0.012,
+      "modules_min": 0.0048,
+      "modules_p50": 0.0088,
+      "modules_p90": 0.0135,
+      "modules_p99": 0.0266,
+      "modules_stdev": 0.0469,
+      "per_module": {
+        "ti": {
+          "count": 2140,
+          "label": "ti",
+          "max": 1.8341,
+          "mean": 0.0095,
+          "min": 0.0036,
+          "p50": 0.0065,
+          "p90": 0.0101,
+          "p99": 0.0213,
+          "stdev": 0.0464
+        }
+      },
+      "per_run": [
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.1944,
+            "mean": 0.0097,
+            "min": 0.0045,
+            "p50": 0.0081,
+            "p90": 0.0123,
+            "p99": 0.0266,
+            "stdev": 0.0106
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 1.8436,
+            "mean": 0.0136,
+            "min": 0.0051,
+            "p50": 0.0088,
+            "p90": 0.014,
+            "p99": 0.0311,
+            "stdev": 0.0713
+          },
+          "queries": 720,
+          "run": 0,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 1.9522,
+            "mean": 0.0233,
+            "min": 0.0096,
+            "p50": 0.0168,
+            "p90": 0.0268,
+            "p99": 0.0804,
+            "stdev": 0.0759
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.1925,
+            "mean": 0.0091,
+            "min": 0.0074,
+            "p50": 0.0081,
+            "p90": 0.0099,
+            "p99": 0.0193,
+            "stdev": 0.0076
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.1411,
+            "mean": 0.0098,
+            "min": 0.008,
+            "p50": 0.0088,
+            "p90": 0.0118,
+            "p99": 0.0204,
+            "stdev": 0.0055
+          },
+          "queries": 720,
+          "run": 1,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.2123,
+            "mean": 0.0188,
+            "min": 0.0156,
+            "p50": 0.0168,
+            "p90": 0.022,
+            "p99": 0.0367,
+            "stdev": 0.0105
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.2048,
+            "mean": 0.0095,
+            "min": 0.0046,
+            "p50": 0.0081,
+            "p90": 0.013,
+            "p99": 0.0186,
+            "stdev": 0.008
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.7119,
+            "mean": 0.0128,
+            "min": 0.0048,
+            "p50": 0.0087,
+            "p90": 0.014,
+            "p99": 0.0221,
+            "stdev": 0.0401
+          },
+          "queries": 720,
+          "run": 2,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.7192,
+            "mean": 0.0224,
+            "min": 0.0096,
+            "p50": 0.0169,
+            "p90": 0.0272,
+            "p99": 0.057,
+            "stdev": 0.0409
+          }
+        }
+      ],
+      "queries_timed": 2160,
+      "total_count": 2140,
+      "total_max": 1.9522,
+      "total_mean": 0.0215,
+      "total_min": 0.0096,
+      "total_p50": 0.0169,
+      "total_p90": 0.0262,
+      "total_p99": 0.057,
+      "total_stdev": 0.0497
+    },
+    {
+      "aggregate_count": 2140,
+      "aggregate_max": 0.2732,
+      "aggregate_mean": 0.0086,
+      "aggregate_min": 0.0047,
+      "aggregate_p50": 0.0082,
+      "aggregate_p90": 0.0091,
+      "aggregate_p99": 0.015,
+      "aggregate_stdev": 0.0061,
+      "configuration": "nrd",
+      "mode": "A",
+      "modules": "nrd",
+      "modules_count": 2140,
+      "modules_max": 0.2248,
+      "modules_mean": 0.0094,
+      "modules_min": 0.005,
+      "modules_p50": 0.0088,
+      "modules_p90": 0.0097,
+      "modules_p99": 0.0189,
+      "modules_stdev": 0.0066,
+      "per_module": {
+        "nrd": {
+          "count": 2140,
+          "label": "nrd",
+          "max": 0.214,
+          "mean": 0.0071,
+          "min": 0.0037,
+          "p50": 0.0066,
+          "p90": 0.0073,
+          "p99": 0.0141,
+          "stdev": 0.0061
+        }
+      },
+      "per_run": [
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.0486,
+            "mean": 0.0085,
+            "min": 0.0057,
+            "p50": 0.0082,
+            "p90": 0.0091,
+            "p99": 0.015,
+            "stdev": 0.0026
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.0776,
+            "mean": 0.0092,
+            "min": 0.0056,
+            "p50": 0.0087,
+            "p90": 0.0096,
+            "p99": 0.0181,
+            "stdev": 0.0039
+          },
+          "queries": 720,
+          "run": 0,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.1262,
+            "mean": 0.0178,
+            "min": 0.0113,
+            "p50": 0.017,
+            "p90": 0.0182,
+            "p99": 0.0366,
+            "stdev": 0.0057
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.0322,
+            "mean": 0.0086,
+            "min": 0.0047,
+            "p50": 0.0083,
+            "p90": 0.0097,
+            "p99": 0.0148,
+            "stdev": 0.0021
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.2248,
+            "mean": 0.0097,
+            "min": 0.005,
+            "p50": 0.0088,
+            "p90": 0.0102,
+            "p99": 0.0189,
+            "stdev": 0.0098
+          },
+          "queries": 720,
+          "run": 1,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.2479,
+            "mean": 0.0182,
+            "min": 0.0097,
+            "p50": 0.017,
+            "p90": 0.0194,
+            "p99": 0.0332,
+            "stdev": 0.0109
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.2732,
+            "mean": 0.0088,
+            "min": 0.0075,
+            "p50": 0.0082,
+            "p90": 0.0089,
+            "p99": 0.0146,
+            "stdev": 0.0101
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.1096,
+            "mean": 0.0092,
+            "min": 0.008,
+            "p50": 0.0088,
+            "p90": 0.0094,
+            "p99": 0.0129,
+            "stdev": 0.0045
+          },
+          "queries": 720,
+          "run": 2,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.2821,
+            "mean": 0.018,
+            "min": 0.0157,
+            "p50": 0.0169,
+            "p90": 0.0181,
+            "p99": 0.033,
+            "stdev": 0.0112
+          }
+        }
+      ],
+      "queries_timed": 2160,
+      "total_count": 2140,
+      "total_max": 0.2821,
+      "total_mean": 0.018,
+      "total_min": 0.0097,
+      "total_p50": 0.017,
+      "total_p90": 0.0184,
+      "total_p99": 0.0366,
+      "total_stdev": 0.0096
+    },
+    {
+      "aggregate_count": 2140,
+      "aggregate_max": 22.9225,
+      "aggregate_mean": 0.0264,
+      "aggregate_min": 0.006,
+      "aggregate_p50": 0.0105,
+      "aggregate_p90": 0.0187,
+      "aggregate_p99": 0.0351,
+      "aggregate_stdev": 0.5141,
+      "configuration": "typosquat",
+      "mode": "A",
+      "modules": "typosquat",
+      "modules_count": 2140,
+      "modules_max": 11.2845,
+      "modules_mean": 0.1522,
+      "modules_min": 0.0547,
+      "modules_p50": 0.1251,
+      "modules_p90": 0.2118,
+      "modules_p99": 0.5327,
+      "modules_stdev": 0.2729,
+      "per_module": {
+        "typosquat": {
+          "count": 2140,
+          "label": "typosquat",
+          "max": 11.2633,
+          "mean": 0.147,
+          "min": 0.0527,
+          "p50": 0.1214,
+          "p90": 0.2029,
+          "p99": 0.5215,
+          "stdev": 0.2669
+        }
+      },
+      "per_run": [
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.0825,
+            "mean": 0.012,
+            "min": 0.006,
+            "p50": 0.0104,
+            "p90": 0.0165,
+            "p99": 0.0351,
+            "stdev": 0.0052
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.9366,
+            "mean": 0.1348,
+            "min": 0.0547,
+            "p50": 0.1216,
+            "p90": 0.1807,
+            "p99": 0.4721,
+            "stdev": 0.0701
+          },
+          "queries": 720,
+          "run": 0,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.9726,
+            "mean": 0.1468,
+            "min": 0.0607,
+            "p50": 0.1322,
+            "p90": 0.1999,
+            "p99": 0.5064,
+            "stdev": 0.0739
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.2311,
+            "mean": 0.0127,
+            "min": 0.0081,
+            "p50": 0.0104,
+            "p90": 0.018,
+            "p99": 0.0331,
+            "stdev": 0.0103
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 3.1581,
+            "mean": 0.1485,
+            "min": 0.0632,
+            "p50": 0.1206,
+            "p90": 0.2112,
+            "p99": 0.5305,
+            "stdev": 0.1743
+          },
+          "queries": 720,
+          "run": 1,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 3.2149,
+            "mean": 0.1612,
+            "min": 0.0717,
+            "p50": 0.131,
+            "p90": 0.2299,
+            "p99": 0.5895,
+            "stdev": 0.1775
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 22.9225,
+            "mean": 0.0554,
+            "min": 0.0074,
+            "p50": 0.011,
+            "p90": 0.0212,
+            "p99": 0.0344,
+            "stdev": 0.8981
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 11.2845,
+            "mean": 0.1735,
+            "min": 0.0647,
+            "p50": 0.1296,
+            "p90": 0.2334,
+            "p99": 0.7564,
+            "stdev": 0.4375
+          },
+          "queries": 720,
+          "run": 2,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 23.1845,
+            "mean": 0.229,
+            "min": 0.0738,
+            "p50": 0.141,
+            "p90": 0.2533,
+            "p99": 0.8118,
+            "stdev": 1.002
+          }
+        }
+      ],
+      "queries_timed": 2160,
+      "total_count": 2140,
+      "total_max": 23.1845,
+      "total_mean": 0.1786,
+      "total_min": 0.0607,
+      "total_p50": 0.1361,
+      "total_p90": 0.2299,
+      "total_p99": 0.5895,
+      "total_stdev": 0.5847
+    },
+    {
+      "aggregate_count": 2140,
+      "aggregate_max": 0.2779,
+      "aggregate_mean": 0.0126,
+      "aggregate_min": 0.0061,
+      "aggregate_p50": 0.0111,
+      "aggregate_p90": 0.0173,
+      "aggregate_p99": 0.0297,
+      "aggregate_stdev": 0.0079,
+      "configuration": "dga",
+      "mode": "A",
+      "modules": "dga",
+      "modules_count": 2140,
+      "modules_max": 3.9129,
+      "modules_mean": 0.081,
+      "modules_min": 0.042,
+      "modules_p50": 0.0659,
+      "modules_p90": 0.1096,
+      "modules_p99": 0.2403,
+      "modules_stdev": 0.1067,
+      "per_module": {
+        "dga": {
+          "count": 2140,
+          "label": "dga",
+          "max": 3.9039,
+          "mean": 0.0772,
+          "min": 0.0399,
+          "p50": 0.0627,
+          "p90": 0.104,
+          "p99": 0.2305,
+          "stdev": 0.1061
+        }
+      },
+      "per_run": [
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.1081,
+            "mean": 0.0132,
+            "min": 0.0063,
+            "p50": 0.0113,
+            "p90": 0.0185,
+            "p99": 0.0303,
+            "stdev": 0.0062
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.657,
+            "mean": 0.0823,
+            "min": 0.0468,
+            "p50": 0.0663,
+            "p90": 0.1196,
+            "p99": 0.2862,
+            "stdev": 0.0435
+          },
+          "queries": 720,
+          "run": 0,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.6666,
+            "mean": 0.0955,
+            "min": 0.0602,
+            "p50": 0.0775,
+            "p90": 0.1386,
+            "p99": 0.3055,
+            "stdev": 0.0468
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.2779,
+            "mean": 0.0127,
+            "min": 0.0086,
+            "p50": 0.011,
+            "p90": 0.0173,
+            "p99": 0.0272,
+            "stdev": 0.0114
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 1.6641,
+            "mean": 0.0801,
+            "min": 0.0547,
+            "p50": 0.0655,
+            "p90": 0.1034,
+            "p99": 0.221,
+            "stdev": 0.0916
+          },
+          "queries": 720,
+          "run": 1,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 1.6984,
+            "mean": 0.0928,
+            "min": 0.0644,
+            "p50": 0.0765,
+            "p90": 0.1206,
+            "p99": 0.3734,
+            "stdev": 0.0943
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.0878,
+            "mean": 0.0119,
+            "min": 0.0061,
+            "p50": 0.011,
+            "p90": 0.0151,
+            "p99": 0.0235,
+            "stdev": 0.0044
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 3.9129,
+            "mean": 0.0805,
+            "min": 0.0487,
+            "p50": 0.0658,
+            "p90": 0.0897,
+            "p99": 0.206,
+            "stdev": 0.1563
+          },
+          "queries": 720,
+          "run": 2,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 3.9292,
+            "mean": 0.0924,
+            "min": 0.0555,
+            "p50": 0.0769,
+            "p90": 0.1051,
+            "p99": 0.2295,
+            "stdev": 0.1569
+          }
+        }
+      ],
+      "queries_timed": 2160,
+      "total_count": 2140,
+      "total_max": 3.9292,
+      "total_mean": 0.0936,
+      "total_min": 0.0491,
+      "total_p50": 0.077,
+      "total_p90": 0.1272,
+      "total_p99": 0.3005,
+      "total_stdev": 0.1082
+    },
+    {
+      "aggregate_count": 2140,
+      "aggregate_max": 0.6555,
+      "aggregate_mean": 0.0105,
+      "aggregate_min": 0.0039,
+      "aggregate_p50": 0.0078,
+      "aggregate_p90": 0.0136,
+      "aggregate_p99": 0.0244,
+      "aggregate_stdev": 0.0161,
+      "configuration": "beaconing",
+      "mode": "A",
+      "modules": "beaconing",
+      "modules_count": 2140,
+      "modules_max": 2.3528,
+      "modules_mean": 0.0551,
+      "modules_min": 0.0048,
+      "modules_p50": 0.0097,
+      "modules_p90": 0.1259,
+      "modules_p99": 0.2472,
+      "modules_stdev": 0.0934,
+      "per_module": {
+        "beaconing": {
+          "count": 2140,
+          "label": "beaconing",
+          "max": 2.3436,
+          "mean": 0.05,
+          "min": 0.0026,
+          "p50": 0.0056,
+          "p90": 0.1213,
+          "p99": 0.2297,
+          "stdev": 0.0905
+        }
+      },
+      "per_run": [
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.0289,
+            "mean": 0.0096,
+            "min": 0.0055,
+            "p50": 0.0077,
+            "p90": 0.0132,
+            "p99": 0.0224,
+            "stdev": 0.0034
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 0.863,
+            "mean": 0.0484,
+            "min": 0.0066,
+            "p50": 0.0096,
+            "p90": 0.1241,
+            "p99": 0.1957,
+            "stdev": 0.0634
+          },
+          "queries": 720,
+          "run": 0,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 0.8745,
+            "mean": 0.058,
+            "min": 0.0123,
+            "p50": 0.0169,
+            "p90": 0.1372,
+            "p99": 0.2155,
+            "stdev": 0.066
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.103,
+            "mean": 0.0098,
+            "min": 0.0039,
+            "p50": 0.0077,
+            "p90": 0.0133,
+            "p99": 0.0216,
+            "stdev": 0.0049
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 1.2818,
+            "mean": 0.0506,
+            "min": 0.0048,
+            "p50": 0.0097,
+            "p90": 0.1249,
+            "p99": 0.2031,
+            "stdev": 0.0748
+          },
+          "queries": 720,
+          "run": 1,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 1.287,
+            "mean": 0.0604,
+            "min": 0.0088,
+            "p50": 0.0171,
+            "p90": 0.1381,
+            "p99": 0.2233,
+            "stdev": 0.0771
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.3066,
+            "mean": 0.011,
+            "min": 0.006,
+            "p50": 0.0079,
+            "p90": 0.0143,
+            "p99": 0.0268,
+            "stdev": 0.0125
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 2.3528,
+            "mean": 0.0619,
+            "min": 0.0075,
+            "p50": 0.0096,
+            "p90": 0.1345,
+            "p99": 0.3973,
+            "stdev": 0.1286
+          },
+          "queries": 720,
+          "run": 2,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 2.3747,
+            "mean": 0.0729,
+            "min": 0.0138,
+            "p50": 0.0172,
+            "p90": 0.1498,
+            "p99": 0.4562,
+            "stdev": 0.1324
+          }
+        }
+      ],
+      "queries_timed": 2160,
+      "total_count": 2140,
+      "total_max": 2.3747,
+      "total_mean": 0.0657,
+      "total_min": 0.0088,
+      "total_p50": 0.0172,
+      "total_p90": 0.1396,
+      "total_p99": 0.2819,
+      "total_stdev": 0.0977
+    },
+    {
+      "aggregate_count": 2140,
+      "aggregate_max": 1.6242,
+      "aggregate_mean": 0.0326,
+      "aggregate_min": 0.0147,
+      "aggregate_p50": 0.0264,
+      "aggregate_p90": 0.0436,
+      "aggregate_p99": 0.07,
+      "aggregate_stdev": 0.0485,
+      "configuration": "all",
+      "mode": "A",
+      "modules": "ti,nrd,typosquat,dga,beaconing",
+      "modules_count": 2140,
+      "modules_max": 20.2667,
+      "modules_mean": 0.3881,
+      "modules_min": 0.1755,
+      "modules_p50": 0.3384,
+      "modules_p90": 0.5249,
+      "modules_p99": 1.1972,
+      "modules_stdev": 0.522,
+      "per_module": {
+        "beaconing": {
+          "count": 2140,
+          "label": "beaconing",
+          "max": 1.5334,
+          "mean": 0.0631,
+          "min": 0.0062,
+          "p50": 0.0125,
+          "p90": 0.1515,
+          "p99": 0.3082,
+          "stdev": 0.0876
+        },
+        "dga": {
+          "count": 2140,
+          "label": "dga",
+          "max": 3.9093,
+          "mean": 0.0957,
+          "min": 0.0543,
+          "p50": 0.0772,
+          "p90": 0.132,
+          "p99": 0.2713,
+          "stdev": 0.1107
+        },
+        "nrd": {
+          "count": 2140,
+          "label": "nrd",
+          "max": 0.5492,
+          "mean": 0.0136,
+          "min": 0.0069,
+          "p50": 0.011,
+          "p90": 0.0179,
+          "p99": 0.0271,
+          "stdev": 0.0197
+        },
+        "ti": {
+          "count": 2140,
+          "label": "ti",
+          "max": 1.3154,
+          "mean": 0.018,
+          "min": 0.0086,
+          "p50": 0.0133,
+          "p90": 0.0226,
+          "p99": 0.0462,
+          "stdev": 0.0452
+        },
+        "typosquat": {
+          "count": 2140,
+          "label": "typosquat",
+          "max": 19.8318,
+          "mean": 0.1668,
+          "min": 0.0607,
+          "p50": 0.1378,
+          "p90": 0.2136,
+          "p99": 0.4958,
+          "stdev": 0.4642
+        }
+      },
+      "per_run": [
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 1.6242,
+            "mean": 0.0398,
+            "min": 0.0147,
+            "p50": 0.0279,
+            "p90": 0.0475,
+            "p99": 0.1274,
+            "stdev": 0.0822
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 20.2667,
+            "mean": 0.4588,
+            "min": 0.1755,
+            "p50": 0.3865,
+            "p90": 0.5605,
+            "p99": 1.3881,
+            "stdev": 0.8625
+          },
+          "queries": 720,
+          "run": 0,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 20.3343,
+            "mean": 0.4986,
+            "min": 0.1966,
+            "p50": 0.4177,
+            "p90": 0.6131,
+            "p99": 1.6546,
+            "stdev": 0.8686
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.1094,
+            "mean": 0.0276,
+            "min": 0.0172,
+            "p50": 0.0259,
+            "p90": 0.0318,
+            "p99": 0.0482,
+            "stdev": 0.0069
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 1.5482,
+            "mean": 0.3265,
+            "min": 0.1986,
+            "p50": 0.2806,
+            "p90": 0.4286,
+            "p99": 0.8894,
+            "stdev": 0.1279
+          },
+          "queries": 720,
+          "run": 1,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 1.5678,
+            "mean": 0.3541,
+            "min": 0.2232,
+            "p50": 0.3065,
+            "p90": 0.4603,
+            "p99": 0.9112,
+            "stdev": 0.1307
+          }
+        },
+        {
+          "aggregate": {
+            "count": 700,
+            "label": "aggregate",
+            "max": 0.3115,
+            "mean": 0.0299,
+            "min": 0.0192,
+            "p50": 0.0263,
+            "p90": 0.0403,
+            "p99": 0.0575,
+            "stdev": 0.0167
+          },
+          "modules": {
+            "count": 700,
+            "label": "modules",
+            "max": 3.3007,
+            "mean": 0.3664,
+            "min": 0.2005,
+            "p50": 0.2913,
+            "p90": 0.5177,
+            "p99": 1.3394,
+            "stdev": 0.2444
+          },
+          "queries": 720,
+          "run": 2,
+          "total": {
+            "count": 700,
+            "label": "total",
+            "max": 3.3346,
+            "mean": 0.3963,
+            "min": 0.2197,
+            "p50": 0.3191,
+            "p90": 0.5615,
+            "p99": 1.3656,
+            "stdev": 0.2512
+          }
+        }
+      ],
+      "queries_timed": 2160,
+      "total_count": 2140,
+      "total_max": 20.3343,
+      "total_mean": 0.4207,
+      "total_min": 0.1966,
+      "total_p50": 0.3738,
+      "total_p90": 0.5731,
+      "total_p99": 1.2601,
+      "total_stdev": 0.5272
+    }
+  ],
+  "mode_b_end_to_end": [
+    {
+      "added": {
+        "count": 280,
+        "label": "added",
+        "max": 0.842,
+        "mean": 0.2686,
+        "min": 0.173,
+        "p50": 0.26,
+        "p90": 0.351,
+        "p99": 0.557,
+        "stdev": 0.0736
+      },
+      "case": "baseline_no_modules",
+      "mode": "B",
+      "phases": {
+        "aggregate": {
+          "count": 0,
+          "label": "aggregate",
+          "max": null,
+          "mean": null,
+          "min": null,
+          "p50": null,
+          "p90": null,
+          "p99": null,
+          "stdev": null
+        },
+        "decide": {
+          "count": 280,
+          "label": "decide",
+          "max": 0.031,
+          "mean": 0.0172,
+          "min": 0.005,
+          "p50": 0.016,
+          "p90": 0.025,
+          "p99": 0.031,
+          "stdev": 0.0054
+        },
+        "enforce": {
+          "count": 0,
+          "label": "enforce",
+          "max": null,
+          "mean": null,
+          "min": null,
+          "p50": null,
+          "p90": null,
+          "p99": null,
+          "stdev": null
+        },
+        "modules": {
+          "count": 0,
+          "label": "modules",
+          "max": null,
+          "mean": null,
+          "min": null,
+          "p50": null,
+          "p90": null,
+          "p99": null,
+          "stdev": null
+        },
+        "parse": {
+          "count": 280,
+          "label": "parse",
+          "max": 0.236,
+          "mean": 0.0291,
+          "min": 0.011,
+          "p50": 0.028,
+          "p90": 0.037,
+          "p99": 0.056,
+          "stdev": 0.0141
+        },
+        "total": {
+          "count": 280,
+          "label": "total",
+          "max": 2.033,
+          "mean": 1.0283,
+          "min": 0.585,
+          "p50": 1.015,
+          "p90": 1.32,
+          "p99": 1.84,
+          "stdev": 0.2195
+        },
+        "upstream": {
+          "count": 280,
+          "label": "upstream",
+          "max": 1.747,
+          "mean": 0.7597,
+          "min": 0.407,
+          "p50": 0.743,
+          "p90": 0.969,
+          "p99": 1.552,
+          "stdev": 0.178
+        }
+      },
+      "queries_stored": 300,
+      "queries_with_upstream": 300,
+      "upstream_received_at_stub": 300,
+      "verdicts": {
+        "ALLOW": 300
+      }
+    },
+    {
+      "added": {
+        "count": 280,
+        "label": "added",
+        "max": 21.361,
+        "mean": 1.4421,
+        "min": 0.621,
+        "p50": 1.202,
+        "p90": 1.693,
+        "p99": 11.855,
+        "stdev": 1.671
+      },
+      "case": "all_modules_allow",
+      "mode": "B",
+      "phases": {
+        "aggregate": {
+          "count": 280,
+          "label": "aggregate",
+          "max": 0.461,
+          "mean": 0.0528,
+          "min": 0.026,
+          "p50": 0.052,
+          "p90": 0.061,
+          "p99": 0.196,
+          "stdev": 0.0348
+        },
+        "decide": {
+          "count": 280,
+          "label": "decide",
+          "max": 21.006,
+          "mean": 1.1212,
+          "min": 0.489,
+          "p50": 0.933,
+          "p90": 1.318,
+          "p99": 2.57,
+          "stdev": 1.5174
+        },
+        "enforce": {
+          "count": 0,
+          "label": "enforce",
+          "max": null,
+          "mean": null,
+          "min": null,
+          "p50": null,
+          "p90": null,
+          "p99": null,
+          "stdev": null
+        },
+        "modules": {
+          "count": 280,
+          "label": "modules",
+          "max": 20.837,
+          "mean": 0.9858,
+          "min": 0.402,
+          "p50": 0.781,
+          "p90": 1.135,
+          "p99": 2.368,
+          "stdev": 1.5124
+        },
+        "parse": {
+          "count": 280,
+          "label": "parse",
+          "max": 0.26,
+          "mean": 0.0321,
+          "min": 0.016,
+          "p50": 0.03,
+          "p90": 0.04,
+          "p99": 0.066,
+          "stdev": 0.0154
+        },
+        "total": {
+          "count": 280,
+          "label": "total",
+          "max": 23.045,
+          "mean": 2.2907,
+          "min": 1.238,
+          "p50": 2.038,
+          "p90": 2.719,
+          "p99": 13.082,
+          "stdev": 1.7626
+        },
+        "upstream": {
+          "count": 280,
+          "label": "upstream",
+          "max": 3.161,
+          "mean": 0.8486,
+          "min": 0.506,
+          "p50": 0.784,
+          "p90": 1.091,
+          "p99": 2.643,
+          "stdev": 0.2999
+        }
+      },
+      "queries_stored": 300,
+      "queries_with_upstream": 300,
+      "upstream_received_at_stub": 300,
+      "verdicts": {
+        "ALLOW": 300
+      }
+    },
+    {
+      "added": {
+        "count": 280,
+        "label": "added",
+        "max": 3.364,
+        "mean": 0.7017,
+        "min": 0.188,
+        "p50": 0.56,
+        "p90": 1.274,
+        "p99": 2.583,
+        "stdev": 0.4838
+      },
+      "case": "enforced_block",
+      "mode": "B",
+      "phases": {
+        "aggregate": {
+          "count": 280,
+          "label": "aggregate",
+          "max": 0.975,
+          "mean": 0.0348,
+          "min": 0.015,
+          "p50": 0.026,
+          "p90": 0.038,
+          "p99": 0.197,
+          "stdev": 0.0603
+        },
+        "decide": {
+          "count": 280,
+          "label": "decide",
+          "max": 1.099,
+          "mean": 0.1581,
+          "min": 0.081,
+          "p50": 0.141,
+          "p90": 0.201,
+          "p99": 0.421,
+          "stdev": 0.0798
+        },
+        "enforce": {
+          "count": 280,
+          "label": "enforce",
+          "max": 0.06,
+          "mean": 0.0098,
+          "min": 0.005,
+          "p50": 0.009,
+          "p90": 0.012,
+          "p99": 0.03,
+          "stdev": 0.0041
+        },
+        "modules": {
+          "count": 280,
+          "label": "modules",
+          "max": 0.456,
+          "mean": 0.0453,
+          "min": 0.022,
+          "p50": 0.039,
+          "p90": 0.053,
+          "p99": 0.236,
+          "stdev": 0.0336
+        },
+        "parse": {
+          "count": 280,
+          "label": "parse",
+          "max": 0.123,
+          "mean": 0.0304,
+          "min": 0.015,
+          "p50": 0.029,
+          "p90": 0.038,
+          "p99": 0.062,
+          "stdev": 0.0094
+        },
+        "total": {
+          "count": 280,
+          "label": "total",
+          "max": 3.364,
+          "mean": 0.7017,
+          "min": 0.188,
+          "p50": 0.56,
+          "p90": 1.274,
+          "p99": 2.583,
+          "stdev": 0.4838
+        },
+        "upstream": {
+          "count": 0,
+          "label": "upstream",
+          "max": null,
+          "mean": null,
+          "min": null,
+          "p50": null,
+          "p90": null,
+          "p99": null,
+          "stdev": null
+        }
+      },
+      "queries_stored": 300,
+      "queries_with_upstream": 0,
+      "upstream_received_at_stub": 0,
+      "verdicts": {
+        "BLOCK": 300
+      }
+    },
+    {
+      "added": {
+        "count": 280,
+        "label": "added",
+        "max": 2.883,
+        "mean": 0.6912,
+        "min": 0.347,
+        "p50": 0.65,
+        "p90": 0.885,
+        "p99": 1.279,
+        "stdev": 0.2094
+      },
+      "case": "module_unavailable",
+      "mode": "B",
+      "phases": {
+        "aggregate": {
+          "count": 280,
+          "label": "aggregate",
+          "max": 0.458,
+          "mean": 0.1541,
+          "min": 0.063,
+          "p50": 0.152,
+          "p90": 0.194,
+          "p99": 0.273,
+          "stdev": 0.0396
+        },
+        "decide": {
+          "count": 280,
+          "label": "decide",
+          "max": 1.117,
+          "mean": 0.4173,
+          "min": 0.178,
+          "p50": 0.394,
+          "p90": 0.558,
+          "p99": 0.84,
+          "stdev": 0.1148
+        },
+        "enforce": {
+          "count": 0,
+          "label": "enforce",
+          "max": null,
+          "mean": null,
+          "min": null,
+          "p50": null,
+          "p90": null,
+          "p99": null,
+          "stdev": null
+        },
+        "modules": {
+          "count": 280,
+          "label": "modules",
+          "max": 0.845,
+          "mean": 0.1928,
+          "min": 0.076,
+          "p50": 0.171,
+          "p90": 0.264,
+          "p99": 0.587,
+          "stdev": 0.083
+        },
+        "parse": {
+          "count": 280,
+          "label": "parse",
+          "max": 0.06,
+          "mean": 0.0303,
+          "min": 0.014,
+          "p50": 0.029,
+          "p90": 0.04,
+          "p99": 0.056,
+          "stdev": 0.0082
+        },
+        "total": {
+          "count": 280,
+          "label": "total",
+          "max": 3.617,
+          "mean": 1.4614,
+          "min": 0.88,
+          "p50": 1.408,
+          "p90": 1.837,
+          "p99": 2.473,
+          "stdev": 0.32
+        },
+        "upstream": {
+          "count": 280,
+          "label": "upstream",
+          "max": 1.857,
+          "mean": 0.7702,
+          "min": 0.474,
+          "p50": 0.733,
+          "p90": 0.956,
+          "p99": 1.429,
+          "stdev": 0.178
+        }
+      },
+      "queries_stored": 300,
+      "queries_with_upstream": 300,
+      "upstream_received_at_stub": 300,
+      "verdicts": {
+        "UNKNOWN": 300
+      }
+    }
+  ],
+  "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "python": "3.13.5",
+  "queries_per_case": 300,
+  "repeats": 3,
+  "warmup_discarded": 20
+}

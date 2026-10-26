@@ -1,0 +1,26 @@
+<script>
+/* PRJ112 intro: decide before first paint whether the intro plays.
+   - Without JavaScript this never runs, so the login page shows as normal.
+   - It plays once per browser session; add ?intro to the URL to replay it.
+   - If the intro script has not wired itself up within 4 s, the login page
+     is uncovered regardless (window.__prjIntroReady is set by intro.js). */
+(function () {
+  try {
+    var root = document.documentElement;
+    var forced = /[?&]intro\b/.test(location.search);
+    var seen = false;
+    try { seen = sessionStorage.getItem("prj112-intro-seen") === "1"; } catch (e) {}
+    if (seen && !forced) return;
+    root.classList.add("intro-on");
+    setTimeout(function () {
+      if (!window.__prjIntroReady) {
+        root.classList.remove("intro-on", "intro-lock");
+        var el = document.getElementById("prj-intro");
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        var form = document.querySelector("main.card");
+        if (form) { form.removeAttribute("inert"); form.removeAttribute("aria-hidden"); }
+      }
+    }, 4000);
+  } catch (e) { /* the login page is unaffected */ }
+})();
+</script>

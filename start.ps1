@@ -43,11 +43,18 @@
          the pinned datasets/urlhaus_20260921.csv snapshot, the plain weighted mean of
          formula (2), and the five original modules. Use this to reproduce
          or show anything the paper reports.
+
+  -- HTTPS (browser padlock) --------------------------------------------
+  After running tools\make_https_cert.ps1 once, this script serves the
+  console at https://127.0.0.1:8000 and marks the session cookie Secure.
+  Without that certificate it falls back to plain http, as before.
+      & "E:\prj112 (26)\prj112\start.ps1" -NoHttps  # force plain http
 #>
 
 param(
     [ValidateSet("live", "paper")]
-    [string]$Mode = "live"
+    [string]$Mode = "live",
+    [switch]$NoHttps
 )
 
 $ErrorActionPreference = "Stop"
@@ -106,6 +113,19 @@ if ($Mode -eq "paper") {
     }
 }
 
+# -- HTTPS when the certificate from tools\make_https_cert.ps1 exists --------
+$certFile = Join-Path $ProjectRoot "certs\server.crt"
+$keyFile  = Join-Path $ProjectRoot "certs\server.key"
+$useHttps = (-not $NoHttps) -and (Test-Path $certFile) -and (Test-Path $keyFile)
+# Set explicitly either way: a Secure cookie is never sent over plain http,
+# so an inherited "true" would make login silently fail without HTTPS.
+$env:DNSF_AUTH_COOKIE_SECURE = if ($useHttps) { "true" } else { "false" }
+# Build the console's lookup/mode engine (and load its feeds) at API startup
+# instead of on the first visit, so the configuration panel is ready at once.
+$env:DNSF_API_PREWARM = "true"
+$scheme  = if ($useHttps) { "https" } else { "http" }
+$tlsArgs = if ($useHttps) { " --ssl-certfile '$certFile' --ssl-keyfile '$keyFile'" } else { "" }
+
 # -- secrets must already be set as persistent user environment variables --
 $requiredSecrets = "DNSF_AUTH_USERNAME", "DNSF_AUTH_PASSWORD_HASH"
 $missing = $requiredSecrets | Where-Object { -not (Test-Path "env:$_") }
@@ -120,6 +140,7 @@ Write-Host "  mode:       $Mode"
 Write-Host "  modules:    $($env:DNSF_ENGINE_MODULES)"
 Write-Host "  enforce:    $($env:DNSF_AGGREGATOR_ENFORCE)"
 Write-Host "  brands:     $($env:DNSF_TYPOSQUAT_BRANDS)"
+Write-Host "  console:    $scheme"
 
 # -- Terminal 1: DNS proxy (127.0.0.1:5353) --------------------------------
 Start-Process powershell.exe -WorkingDirectory $ProjectRoot -ArgumentList @(
@@ -132,9 +153,9 @@ Start-Sleep -Seconds 2
 # -- Terminal 2: FastAPI + dashboard (127.0.0.1:8000) ----------------------
 Start-Process powershell.exe -WorkingDirectory $ProjectRoot -ArgumentList @(
     "-NoExit", "-Command",
-    "Write-Host 'PRJ_112 - API + dashboard' -ForegroundColor Cyan; & '$venvPython' -m uvicorn api.main:app --port 8000"
+    "Write-Host 'PRJ_112 - API + dashboard' -ForegroundColor Cyan; & '$venvPython' -m uvicorn api.main:app --port 8000$tlsArgs"
 )
 
 Write-Host ""
 Write-Host "Two windows opened: DNS proxy (5353) and API (8000)." -ForegroundColor Green
-Write-Host "Dashboard: http://127.0.0.1:8000/dashboard/" -ForegroundColor Green
+Write-Host "Dashboard: ${scheme}://127.0.0.1:8000/dashboard/" -ForegroundColor Green

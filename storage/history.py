@@ -21,6 +21,7 @@ stated rather than assumed.
 from __future__ import annotations
 
 import sqlite3
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -56,18 +57,56 @@ class ObservationStore:
 
     def __init__(self, db_path: str) -> None:
         self.db_path = db_path
+        # One connection per thread, kept open. Opening a connection costs
+        # 20-45 ms on Windows (file open, WAL index mapping, antivirus scan),
+        # most of a query's 50 ms budget, and it was paid on every query.
+        # Autocommit reads each start a fresh snapshot, so reuse sees new rows.
+        self._local = threading.local()
+        self._all: list[sqlite3.Connection] = []
+        self._lock = threading.Lock()
 
     def _connect(self) -> sqlite3.Connection:
+        conn = getattr(self._local, "conn", None)
+        if conn is not None:
+            return conn
         path = Path(self.db_path)
         if not path.exists():
             raise HistoryUnavailable(
                 f"no history database at {path}; the DNS proxy creates it on "
                 f"first run")
         try:
-            return sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True,
-                                   timeout=2.0)
+            conn = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True,
+                                   timeout=2.0, check_same_thread=False,
+                                   isolation_level=None)
         except sqlite3.Error as exc:
             raise HistoryUnavailable(f"cannot open {path}: {exc}") from exc
+        self._local.conn = conn
+        with self._lock:
+            self._all.append(conn)
+        return conn
+
+    def _discard(self) -> None:
+        """Drop this thread's connection so the next call reopens it."""
+        conn = getattr(self._local, "conn", None)
+        self._local.conn = None
+        if conn is not None:
+            with self._lock:
+                if conn in self._all:
+                    self._all.remove(conn)
+            try:
+                conn.close()
+            except sqlite3.Error:
+                pass
+
+    def close(self) -> None:
+        with self._lock:
+            conns, self._all = self._all, []
+        for conn in conns:
+            try:
+                conn.close()
+            except sqlite3.Error:
+                pass
+        self._local = threading.local()
 
     def observations(self, qname: str, since: float, *,
                      client_hash: str | None = None,
@@ -97,9 +136,9 @@ class ObservationStore:
         params.append(int(limit))
 
         try:
-            with self._connect() as conn:
-                rows = conn.execute(sql, params).fetchall()
+            rows = self._connect().execute(sql, params).fetchall()
         except sqlite3.Error as exc:
+            self._discard()
             raise HistoryUnavailable(f"history query failed: {exc}") from exc
 
         stamps, discarded = [], 0

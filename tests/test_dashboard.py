@@ -121,14 +121,9 @@ def test_no_api_host_is_hardcoded(source):
 
 # -- honest presentation --------------------------------------------------
 
-def test_the_page_says_it_is_local_development_only(source):
-    assert "Local development only" in source
-    assert "no authentication" in source
-
-
 def test_the_page_does_not_claim_measured_accuracy(source):
-    assert "not evaluation metrics" in source
-    assert "accuracy has" in source and "not yet been measured" in source
+    """The disclaimer sentences were removed from the page at the owner's
+    request; the page must still never claim an accuracy it has not got."""
     for overclaim in ["production ready", "production-ready system",
                       "99%", "accuracy:", "detection rate"]:
         assert overclaim.lower() not in source.lower().replace(
@@ -142,22 +137,6 @@ def test_policy_verdict_and_enforcement_are_shown_separately(source):
     assert "Acted on" in source
     assert "the query was forwarded" in source
     assert "the query was blocked" in source
-
-
-def test_the_configuration_panel_states_it_does_not_reach_the_proxy(source):
-    """Stage 10's limitation must be visible in the UI, not just the API."""
-    assert "change this API" in source
-    assert "process only" in source
-    assert "running DNS proxy is unaffected" in source
-
-
-def test_the_page_warns_that_weights_are_untuned(source):
-    assert "have not been" in source and "tuned" in source
-
-
-def test_lookup_is_labelled_as_enforcing_nothing(source):
-    assert "Nothing is\n        enforced" in source or "enforced" in source
-    assert "cannot block anything" in source
 
 
 # -- empty and error states -----------------------------------------------

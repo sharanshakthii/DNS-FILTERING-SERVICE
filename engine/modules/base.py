@@ -155,6 +155,16 @@ class DetectionModule(ABC):
     def evaluate(self, ctx: QueryContext) -> ModuleScore:
         """Score one query. Raising is acceptable; the engine handles it."""
 
+    def warm_up(self) -> None:
+        """Load anything the first query would otherwise pay for.
+
+        Called once at engine construction. Without it a lazily loaded model
+        or list is charged to the first DNS query, which can exhaust the
+        latency budget and skip every module after it. Must not raise for an
+        absent resource: that failure belongs to `evaluate`, per query.
+        """
+        return
+
     def close(self) -> None:
         """Release anything held open. Default is nothing."""
         return

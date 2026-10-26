@@ -130,6 +130,11 @@ class BeaconingModule(DetectionModule):
             per_client=settings.beacon_per_client,
         )
 
+    def close(self) -> None:
+        closer = getattr(self.history, "close", None)
+        if closer is not None:
+            closer()
+
     # -- the arithmetic ----------------------------------------------------
 
     @staticmethod

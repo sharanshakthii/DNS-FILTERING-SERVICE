@@ -32,9 +32,12 @@ Run:
 from __future__ import annotations
 
 import logging
+import os
 import re
 import struct
+import threading
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -57,7 +60,23 @@ STARTED_AT = time.time()
 _DOMAIN_RE = re.compile(
     r"^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$")
 
+@asynccontextmanager
+async def _lifespan(_app):
+    """Optionally build the lookup/mode engine in the background at startup.
+
+    Building it loads every configured feed, which takes seconds in live
+    mode; done lazily, the first console visit shows the configuration panel
+    stuck on "Loading". Opt-in (start.ps1 sets DNSF_API_PREWARM) so tests and
+    plain imports never perform feed I/O.
+    """
+    if os.environ.get("DNSF_API_PREWARM", "").lower() in ("1", "true", "yes"):
+        threading.Thread(target=get_engine, name="engine-prewarm",
+                         daemon=True).start()
+    yield
+
+
 app = FastAPI(
+    lifespan=_lifespan,
     title="PRJ_112 DNS Filtering API",
     version=API_VERSION,
     description=(
@@ -72,6 +91,8 @@ repository = DecisionRepository(settings.db_path)
 #: Built on first use rather than at import, so the API starts even when no
 #: feed file is present and so importing the module never performs I/O.
 _engine: Any = None
+#: One build even when the prewarm thread and a first request race.
+_engine_lock = threading.Lock()
 
 #: Same pattern for the authenticator, so a test can replace `settings` and
 #: reset this to pick up new credentials.
@@ -102,8 +123,10 @@ def get_engine():
     """
     global _engine
     if _engine is None:
-        from proxy.dns_proxy import build_engine
-        _engine = build_engine(settings)
+        with _engine_lock:
+            if _engine is None:
+                from proxy.dns_proxy import build_engine
+                _engine = build_engine(settings)
     return _engine
 
 
@@ -510,7 +533,24 @@ DASHBOARD_DIR = Path(__file__).resolve().parent.parent / "dashboard"
 
 
 def _page(name: str) -> FileResponse:
-    return FileResponse(DASHBOARD_DIR / name, media_type="text/html")
+    # no-store: without it the browser may reuse a cached console page after
+    # sign-out (no request, so no redirect), which then fails every API call.
+    return FileResponse(DASHBOARD_DIR / name, media_type="text/html",
+                        headers={"Cache-Control": "no-store"})
+
+
+#: A shield, so browsers asking for /favicon.ico get an icon, not a 404.
+_FAVICON = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+    '<path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z" '
+    'fill="#1f4e8c"/><path d="m11 16 4 4 7-8" fill="none" stroke="#fff" '
+    'stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> Response:
+    return Response(_FAVICON, media_type="image/svg+xml",
+                    headers={"Cache-Control": "max-age=86400"})
 
 
 if DASHBOARD_DIR.is_dir():

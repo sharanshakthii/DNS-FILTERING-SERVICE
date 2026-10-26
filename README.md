@@ -1189,12 +1189,21 @@ keeps its 4 detections and loses its one false positive (`google.com.ph`).
 
 ### Sign-in intro
 
-`/login` opens with a short animated intro (the team image, "DNS FILTERING
-SERVICE", an "Enter Securely" button) that slides up to reveal the
-unchanged sign-in form. It is four marked blocks in `dashboard/login.html`
-(`PRJ intro (1/4)`…`(4/4)`); the form and its script are untouched. The
-image is embedded as a data URI because the API serves only its two HTML
-routes; the source is `dashboard/assets/intro-team.jpg`.
+`/login` opens with a six-scene animated intro that follows a DNS request
+from a click to the final verdict (request, network, threat intelligence,
+signal analysis, decision, and a closing title with an "Enter Securely"
+button), then slides up to reveal the unchanged sign-in form. Every domain
+shown in it is an illustrative `.example` name; nothing queries the real
+system.
+
+The sources are in `dashboard/intro/` (`head.html`, `intro.html`,
+`intro.css`, `intro.js`, `assets/*.webp`). Because the API serves only its
+two HTML routes, `tools/build_intro.py` assembles them into three marked
+regions of `dashboard/login.html`, with the images as data URIs; the form
+and its script are untouched. After editing the sources, run
+`python tools/build_intro.py` (`--check` reports whether the page is up to
+date). It plays once per browser session; add `?intro` to the URL to replay
+it.
 
 It is shown only when JavaScript runs, can be skipped with **Skip intro** or
 Escape, plays without motion under `prefers-reduced-motion`, and a failsafe

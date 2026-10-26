@@ -705,611 +705,278 @@
   }
 
   /* ===================================================================
-     Theme layer — "aurora glass".
+     Theme layer — "graphite".
 
-     Everything above defines structure and behaviour; this layer only
-     restyles it. Glass-toned panels sit over a still aurora glow, the
-     brand reads in a cyan-to-violet gradient, and the verdict hues stay
-     the only saturated colour inside the data. Motion still uses transform
-     and opacity alone, and the reduced-motion block below overrides all
-     of it.
+     A neutral graphite surface with a single blue accent, used only for
+     what can be acted on: buttons, focus, the selected row, the brand
+     mark. Verdict hues (allow / flag / block) appear only where they carry
+     the verdict, muted. No gradients, glows or ambient motion; the only
+     movement left is the console's own functional motion defined above.
      =================================================================== */
 
   :root {
-    --ground:   #050811;
-    --panel:    rgba(17, 24, 39, .62);
-    --raised:   rgba(51, 65, 85, .55);
-    --hairline: rgba(148, 163, 184, .13);
-    --hairline-bright: rgba(148, 163, 184, .26);
+    --ground:   #0b0c0f;
+    --panel:    #121317;
+    --raised:   #1a1c21;
+    --sunken:   #0e0f13;
+    --hairline: #23262d;
+    --hairline-bright: #30343c;
 
-    --ink:      #f1f5f9;
-    --ink-soft: #cbd5e1;
-    --ink-dim:  #8d9bb3;
+    --ink:      #eceef2;
+    --ink-soft: #b9bec8;
+    --ink-dim:  #7f8693;
 
-    --allow:   #34d399;
-    --flag:    #fbbf24;
-    --block:   #f87171;
-    --unknown: #94a3b8;
+    --allow:   #3fae7c;
+    --flag:    #c99a3c;
+    --block:   #d0564d;
+    --unknown: #7f8693;
 
-    --signal:  #22d3ee;
-    --violet:  #a78bfa;
-    --brand: linear-gradient(100deg, #22d3ee 0%, #818cf8 55%, #c084fc 100%);
+    --signal:  #4f7df3;            /* the accent */
+    --signal-soft: rgba(79, 125, 243, .14);
 
-    --r: 10px;
-    --radius-lg: 18px;
+    --r: 8px;
+    --radius-lg: 12px;
     --sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui,
             -apple-system, Roboto, Helvetica, Arial, sans-serif;
     --mono: "Cascadia Code", "Cascadia Mono", ui-monospace, "SF Mono",
             Menlo, Consolas, monospace;
-    --glass-shadow: 0 24px 48px -28px rgba(0, 0, 0, .85),
-                    inset 0 1px 0 rgba(255, 255, 255, .06);
   }
 
-  body {
-    /* The aurora is painted into the page background itself: separate
-       full-screen layers had to be re-blended with every translucent panel
-       on every frame, which a 4K display on integrated graphics could not
-       keep up with. */
-    background:
-      radial-gradient(60vmax 60vmax at 6% -8%, rgba(8, 145, 178, .26), transparent 62%),
-      radial-gradient(55vmax 55vmax at 100% 12%, rgba(124, 58, 237, .24), transparent 62%),
-      radial-gradient(50vmax 50vmax at 45% 115%, rgba(15, 118, 110, .16), transparent 62%),
-      var(--ground);
-    font-size: 14px;
-    letter-spacing: .005em;
-  }
+  body { background: var(--ground); font-size: 14px; }
 
-  ::selection { background: rgba(34, 211, 238, .28); color: #fff; }
+  ::selection { background: rgba(79, 125, 243, .35); color: #fff; }
 
-  * { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,.28) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: #30343c transparent; }
   *::-webkit-scrollbar { width: 8px; height: 8px; }
-  *::-webkit-scrollbar-thumb { background: rgba(148,163,184,.25); border-radius: 8px; }
+  *::-webkit-scrollbar-thumb { background: #30343c; border-radius: 8px; }
   *::-webkit-scrollbar-track { background: transparent; }
 
-  :focus-visible {
-    outline: 2px solid var(--signal);
-    outline-offset: 2px;
-    border-radius: 8px;
-  }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
 
-  /* -- ambient background -------------------------------------------- */
+  /* -- background network: present, but barely ----------------------- */
 
-  .grid-overlay {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background-image:
-      linear-gradient(rgba(148,163,184,.055) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148,163,184,.055) 1px, transparent 1px);
-    background-size: 56px 56px;
-    opacity: .4;
-  }
+  .bg-graph { opacity: .45; }
+  .bg-edges line { stroke: #2a2e36; opacity: .5; }
+  .bg-nodes .bg-node { fill: #3a3f49; opacity: .6; }
+  .bg-nodes-flag { filter: none; }
+  .bg-nodes-flag .bg-node--flag { fill: #4a515d; opacity: .6; }
 
-  .bg-graph { opacity: .55; }
-  .bg-edges line { stroke: rgba(148, 163, 184, .35); opacity: .22; }
-  .bg-nodes .bg-node { fill: #64748b; opacity: .4; }
-  .bg-nodes-flag .bg-node--flag {
-    fill: var(--signal); opacity: .7;
-  }
-  .bg-nodes-flag .bg-node--flag:nth-child(2n) { fill: var(--violet); }
+  /* -- intro ----------------------------------------------------------- */
 
-  /* -- intro ------------------------------------------------------------ */
-
-  #intro {
-    background:
-      radial-gradient(900px 520px at 50% 40%, rgba(34, 211, 238, .10), transparent 65%),
-      radial-gradient(700px 420px at 70% 70%, rgba(167, 139, 250, .10), transparent 65%),
-      var(--ground);
-  }
+  #intro { background: var(--ground); }
   #intro .card {
-    padding: 44px 40px 34px;
-    border-radius: 24px;
-    background: linear-gradient(160deg, #182134, #0b1120);
+    padding: 40px 36px 32px;
+    border-radius: 14px;
+    background: var(--panel);
     border: 1px solid var(--hairline);
-    box-shadow: var(--glass-shadow);
   }
-  #intro h1 {
-    font-size: clamp(26px, 4vw, 38px);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    background: var(--brand);
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-  }
-  #intro .brand-mark { width: 54px; height: 54px; margin: 0 auto 16px; }
+  #intro h1 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 650;
+              letter-spacing: -0.02em; color: var(--ink); }
+  #intro .brand-mark { width: 44px; height: 44px; margin: 0 auto 16px; }
   #skip {
-    background: var(--brand); color: #0b1020; border: 0;
-    font-weight: 650; padding: 10px 20px; border-radius: 999px;
-    box-shadow: 0 10px 30px -10px rgba(34, 211, 238, .55);
+    background: var(--signal); color: #fff; border: 1px solid var(--signal);
+    font-weight: 600; padding: 9px 18px; border-radius: var(--r);
   }
-  #skip:hover { background: var(--brand); transform: translateY(-1px); }
+  #skip:hover { background: #6189f5; border-color: #6189f5; }
 
-  /* -- brand mark: a shield with a radar sweep --------------------------- */
+  /* -- brand mark: static ---------------------------------------------- */
 
-  .brand-mark { display: block; width: 34px; height: 34px; flex: none; }
-  .brand-mark .ring { fill: none; stroke: url(#brandgrad); stroke-width: 1.6; }
-  .brand-mark .shield {
-    fill: rgba(34, 211, 238, .10);
-    stroke: url(#brandgrad); stroke-width: 1.8; stroke-linejoin: round;
-  }
-  /* The radar turns only while work is happening: during the intro, and
-     in the header while a decision or lookup is being fetched. Idle, it
-     rests, so an idle console draws no frames at all. */
-  .brand-mark .arm { transform-box: view-box; transform-origin: 20px 21px; }
-  .brand-mark .blip { fill: var(--allow); opacity: .9; }
-  #intro .brand-mark .arm, .brand-mark.scanning .arm {
-    animation: sweep-arm 1.6s linear infinite;
-  }
-  #intro .brand-mark .blip, .brand-mark.scanning .blip {
-    animation: blip 1.6s ease-out infinite;
-  }
-  @keyframes sweep-arm { to { transform: rotate(360deg); } }
-  @keyframes blip {
-    0%, 55% { opacity: 0; }
-    62%     { opacity: 1; }
-    100%    { opacity: 0; }
-  }
+  .brand-mark { display: block; width: 30px; height: 30px; flex: none; }
+  .brand-mark .shield { fill: var(--signal-soft); stroke: var(--signal);
+                        stroke-width: 1.8; stroke-linejoin: round; }
+  .brand-mark .ring { fill: none; stroke: var(--signal); stroke-width: 1.4; }
+  .brand-mark .arm { opacity: .55; }
+  .brand-mark .blip { fill: var(--signal); }
 
   /* -- header ----------------------------------------------------------- */
 
   header {
-    background: linear-gradient(180deg, #080c18, #0a0f1d);
+    background: #0e0f13;
     -webkit-backdrop-filter: none; backdrop-filter: none;
     border-bottom: 1px solid var(--hairline);
-    padding: 12px 26px;
+    padding: 12px 24px;
   }
-  header::after {
-    background: linear-gradient(90deg, transparent, var(--signal) 30%,
-                                var(--violet) 70%, transparent);
-    opacity: .45; height: 1px;
-  }
+  header::after { display: none; }
   header > div:first-child {
     flex-direction: row; justify-content: flex-start;
     text-align: left; gap: 12px;
   }
-  header h1 {
-    font-size: 18px; font-weight: 700; letter-spacing: -0.015em;
-    background: var(--brand);
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-  }
+  header h1 { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
   header .tagline {
     display: block; font: 600 10px var(--mono);
-    letter-spacing: .14em; text-transform: uppercase;
+    letter-spacing: .12em; text-transform: uppercase;
     color: var(--ink-dim); margin-top: 2px;
   }
 
   .pill {
     font-size: 12px; font-weight: 600;
-    padding: 5px 12px; border-radius: 999px;
-    background: rgba(15, 23, 42, .7);
-    border-color: var(--hairline-bright);
+    padding: 4px 11px; border-radius: 999px;
+    background: transparent; border-color: var(--hairline-bright);
   }
-  .pill .dot { position: relative; width: 8px; height: 8px; }
-  .pill.ok .dot::after {
-    content: ""; position: absolute; inset: 0; border-radius: 50%;
-    background: var(--allow);
-    animation: ping 1.8s cubic-bezier(0, 0, .2, 1) 3;
-  }
-  @keyframes ping {
-    0%   { transform: scale(1);   opacity: .75; }
-    80%, 100% { transform: scale(2.6); opacity: 0; }
-  }
-  .pill.ok   { color: var(--allow); border-color: rgba(52, 211, 153, .45);
-               background: rgba(6, 78, 59, .28); }
-  .pill.warn { color: var(--flag);  border-color: rgba(251, 191, 36, .45); }
-  .pill.bad  { color: var(--block); border-color: rgba(248, 113, 113, .5); }
+  .pill .dot { width: 7px; height: 7px; }
+  .pill.ok   { color: var(--allow); border-color: rgba(63, 174, 124, .35); }
+  .pill.warn { color: var(--flag);  border-color: rgba(201, 154, 60, .4); }
+  .pill.bad  { color: var(--block); border-color: rgba(208, 86, 77, .45); }
 
-  /* -- the pipeline rail ------------------------------------------------- */
+  /* -- the pipeline rail -------------------------------------------- */
 
-  .rail .track { stroke: rgba(148, 163, 184, .30); stroke-width: 2; }
-  .rail .node  { fill: #0b1222; stroke: rgba(148, 163, 184, .45); stroke-width: 2; }
-  .rail .label { fill: var(--ink-dim); font: 600 10px var(--sans); letter-spacing: .02em; }
-  .rail .stage.lit .node { stroke: var(--signal); fill: rgba(34, 211, 238, .22); }
-  .rail .stage.lit .label { fill: var(--ink); }
+  .rail .track { stroke: #2f333b; stroke-width: 1.5; }
+  .rail .node  { fill: var(--ground); stroke: #3a3f49; stroke-width: 1.5; }
+  .rail .label { fill: var(--ink-dim); font: 500 10px var(--sans); }
+  .rail .stage.lit .node { stroke: var(--signal); fill: var(--signal-soft); }
+  .rail .stage.lit .label { fill: var(--ink-soft); }
   #intro .token { fill: var(--signal); }
 
-  /* -- layout and panels ---------------------------------------------- */
+  /* -- layout and panels -------------------------------------------- */
 
-  main { gap: 18px; padding: 20px 26px 48px; max-width: 1640px; }
-  .stack { gap: 18px; }
+  main { gap: 16px; padding: 18px 24px 40px; }
+  .stack { gap: 16px; }
+  /* Grid and flex children may shrink below their content on narrow
+     screens instead of pushing the page wider than the viewport. */
+  main > .stack, .stack > section, .controls > * { min-width: 0; }
 
   section {
-    position: relative;
-    /* Dense glass rather than backdrop-filter: a live blur behind every
-       panel is re-rendered across the whole screen on every animation
-       frame, which dropped a 4K display to ~14 fps. */
-    background: linear-gradient(165deg, #182134, #0b1120);
+    background: var(--panel);
     border: 1px solid var(--hairline);
     border-radius: var(--radius-lg);
-    box-shadow: var(--glass-shadow);
+    box-shadow: none;
   }
-  /* A light edge along the top that brightens when the panel is in use. */
-  section::before {
-    content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(34, 211, 238, .7), transparent);
-    opacity: .25;
-    transition: opacity 300ms var(--ease);
-    pointer-events: none;
-  }
-  section:hover::before, section:focus-within::before { opacity: .9; }
 
-  .head { padding: 13px 18px; border-bottom-color: var(--hairline); }
-  .head h2 {
-    display: flex; align-items: center; gap: 9px;
-    font-size: 11.5px; letter-spacing: .1em; color: var(--ink-soft);
-  }
-  .head h2::before {
-    content: ""; width: 6px; height: 6px; border-radius: 2px;
-    background: var(--brand);
-    box-shadow: 0 0 10px rgba(34, 211, 238, .7);
-  }
+  .head { padding: 12px 16px; border-bottom-color: var(--hairline); }
+  .head h2 { font-size: 11.5px; letter-spacing: .08em; color: var(--ink-soft); }
   .head .meta { font: 11.5px var(--mono); }
-  .body { padding: 16px 18px; }
-
-  /* Panels enter once with a soft lift. */
-  .enter { transform: translateY(14px) scale(.985); }
-  #console.ready .enter { animation: lift-in 620ms var(--ease-out) forwards; }
-  @keyframes lift-in {
-    from { opacity: 0; transform: translateY(14px) scale(.985); }
-    to   { opacity: 1; transform: none; }
-  }
+  .body { padding: 14px 16px; }
 
   /* -- controls --------------------------------------------------------- */
 
   input, select, button {
-    border-radius: 10px;
-    background: rgba(2, 6, 23, .55);
+    border-radius: var(--r);
+    background: var(--sunken);
     border-color: var(--hairline-bright);
     padding: 7px 11px;
     box-shadow: none;
   }
-  input:hover, select:hover { border-color: rgba(148, 163, 184, .4); }
+  input:hover, select:hover { border-color: #3a3f49; }
   input:focus, select:focus {
     border-color: var(--signal);
-    box-shadow: 0 0 0 3px rgba(34, 211, 238, .16);
+    box-shadow: 0 0 0 3px rgba(79, 125, 243, .2);
     outline: none;
   }
-  input::placeholder { color: #64748b; }
+  input::placeholder { color: #5d636e; }
 
-  button {
-    background: rgba(51, 65, 85, .55);
-    font-weight: 600;
-  }
-  button:hover {
-    background: rgba(71, 85, 105, .7);
-    border-color: rgba(34, 211, 238, .55);
-    transform: translateY(-1px);
-  }
-  button:active { transform: translateY(0) scale(.97); }
+  button { background: var(--raised); color: var(--ink); font-weight: 600; }
+  button:hover { background: #22252b; border-color: #3a3f49; }
+  button:active { transform: none; }
 
-  #lookup-go, #refresh {
-    background: var(--brand); color: #0b1020; border: 0;
-    box-shadow: 0 8px 22px -10px rgba(34, 211, 238, .7);
-  }
-  #lookup-go:hover, #refresh:hover { background: var(--brand); filter: brightness(1.08); }
+  #lookup-go, #refresh { background: var(--signal); border-color: var(--signal); color: #fff; }
+  #lookup-go:hover, #refresh:hover { background: #6189f5; border-color: #6189f5; }
 
-  .controls { padding: 12px 18px; gap: 10px; }
+  .controls { padding: 10px 16px; gap: 10px; }
 
-  /* -- statistics: KPI tiles ------------------------------------------- */
+  /* -- statistics: quiet tiles, a status dot carries the hue --------- */
 
   .stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-    gap: 10px; padding: 14px;
+    gap: 8px; padding: 12px;
   }
   .stat {
-    position: relative; overflow: hidden;
-    margin: 0; padding: 14px 14px 12px;
+    margin: 0; padding: 12px 14px;
     border: 1px solid var(--hairline);
-    border-radius: 14px;
-    background: linear-gradient(160deg, rgba(15, 23, 42, .75), rgba(2, 6, 23, .55));
-    transition: transform 220ms var(--ease), opacity 220ms var(--ease);
+    border-radius: 10px;
+    background: var(--sunken);
   }
   .stat:last-child { border-right: 1px solid var(--hairline); padding-right: 14px; }
-  .stat:hover { transform: translateY(-3px); }
-  .stat::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
-    background: var(--brand); opacity: .35;
-  }
   .stat .n {
-    font: 650 clamp(18px, 1.55vw, 24px)/1.15 var(--mono); color: var(--ink);
-    white-space: nowrap;
+    font: 600 clamp(18px, 1.5vw, 22px)/1.2 var(--mono);
+    color: var(--ink); white-space: nowrap;
   }
-  .stat .k { margin-top: 4px; font-size: 10.5px; letter-spacing: .09em; }
-  .stat:has(.n.allow)::after   { background: var(--allow); opacity: .7; }
-  .stat:has(.n.flag)::after    { background: var(--flag);  opacity: .7; }
-  .stat:has(.n.block)::after   { background: var(--block); opacity: .8; }
-  .stat:has(.n.unknown)::after { background: var(--unknown); opacity: .6; }
-  .stat .n.allow { text-shadow: 0 0 18px rgba(52, 211, 153, .35); }
-  .stat .n.flag  { text-shadow: 0 0 18px rgba(251, 191, 36, .30); }
-  .stat .n.block { text-shadow: 0 0 18px rgba(248, 113, 113, .40); }
-
-  /* Tiles cascade in on the first load only; polling does not replay it. */
-  .stats.first .stat { opacity: 0; animation: tile-in 520ms var(--ease-out) forwards; }
-  .stats.first .stat:nth-child(2) { animation-delay: 60ms; }
-  .stats.first .stat:nth-child(3) { animation-delay: 120ms; }
-  .stats.first .stat:nth-child(4) { animation-delay: 180ms; }
-  .stats.first .stat:nth-child(5) { animation-delay: 240ms; }
-  .stats.first .stat:nth-child(6) { animation-delay: 300ms; }
-  .stats.first .stat:nth-child(7) { animation-delay: 360ms; }
-  @keyframes tile-in {
-    from { opacity: 0; transform: translateY(10px) scale(.96); }
-    to   { opacity: 1; transform: none; }
+  .stat .n.allow, .stat .n.flag, .stat .n.block, .stat .n.unknown { color: var(--ink); }
+  .stat .k { margin-top: 4px; font-size: 10.5px; letter-spacing: .08em; }
+  .stat:has(.n.allow) .k::before, .stat:has(.n.flag) .k::before,
+  .stat:has(.n.block) .k::before, .stat:has(.n.unknown) .k::before {
+    content: ""; display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; margin-right: 6px; vertical-align: 1px;
   }
+  .stat:has(.n.allow) .k::before   { background: var(--allow); }
+  .stat:has(.n.flag) .k::before    { background: var(--flag); }
+  .stat:has(.n.block) .k::before   { background: var(--block); }
+  .stat:has(.n.unknown) .k::before { background: var(--unknown); }
 
   /* -- activity feed ---------------------------------------------------- */
 
-  .feed { max-height: 520px; padding: 6px 8px 8px; }
-  .row {
-    border-bottom: 0;
-    border-radius: 10px;
-    padding: 10px 14px 10px 0;
-    margin: 2px 0;
-    transition: background-color 160ms var(--ease), transform 160ms var(--ease);
-  }
-  .row:nth-child(even) { background: rgba(148, 163, 184, .025); }
-  .row:hover { background: rgba(51, 65, 85, .45); transform: translateX(3px); }
+  .feed { max-height: 520px; }
+  .row { border-bottom: 1px solid #1a1c21; }
+  .row:nth-child(even) { background: transparent; }
+  .row:hover { background: #16181d; }
+  .row:active { transform: none; }
   .row[aria-selected="true"] {
-    background: linear-gradient(90deg, rgba(34, 211, 238, .14), rgba(51, 65, 85, .35));
-    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .35);
+    background: var(--signal-soft);
+    box-shadow: inset 0 0 0 1px rgba(79, 125, 243, .35);
   }
-  .row .edge { border-radius: 4px; opacity: .9; }
-  .row .name { font-size: 13px; color: var(--ink); }
-  .row.fresh { animation: arrive-glow 520ms var(--ease-out) both; }
-  @keyframes arrive-glow {
-    from { opacity: 0; transform: translateX(-14px); }
-    to   { opacity: 1; transform: none; }
-  }
+  .row .edge { opacity: .8; }
+  .row .name { color: var(--ink); }
 
   .badge {
-    font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
-    padding: 3px 9px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 650; letter-spacing: .05em;
+    padding: 2px 8px; border-radius: 5px;
   }
-  .badge.ALLOW { background: rgba(52, 211, 153, .10); border-color: rgba(52, 211, 153, .45); }
-  .badge.FLAG  { background: rgba(251, 191, 36, .10);  border-color: rgba(251, 191, 36, .5);
-                 box-shadow: 0 0 14px -6px rgba(251, 191, 36, .8); }
-  .badge.BLOCK { background: rgba(248, 113, 113, .12); border-color: rgba(248, 113, 113, .6);
-                 box-shadow: 0 0 16px -5px rgba(248, 113, 113, .85); }
-  .badge.state-detected { color: var(--signal); background: rgba(34, 211, 238, .10); }
+  .badge.ALLOW { background: rgba(63, 174, 124, .08);  border-color: rgba(63, 174, 124, .4); }
+  .badge.FLAG  { background: rgba(201, 154, 60, .08);  border-color: rgba(201, 154, 60, .45); }
+  .badge.BLOCK { background: rgba(208, 86, 77, .09);   border-color: rgba(208, 86, 77, .5); }
+  .badge.bloom { box-shadow: none; }
+  .badge.state-detected { color: var(--signal); background: var(--signal-soft); }
 
   /* -- weight track ------------------------------------------------------ */
 
-  .track {
-    height: 40px; border-radius: 12px;
-    background: rgba(2, 6, 23, .7);
-    border-color: var(--hairline-bright);
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, .5);
-  }
-  .slot { border-right-color: rgba(148, 163, 184, .14); }
-  .slot .fill { opacity: .9; }
-  .slot .tag { font-weight: 600; }
-  .gate { background: rgba(203, 213, 225, .55); }
-  .gate.hit { background: var(--signal); box-shadow: 0 0 10px var(--signal); }
-  .gate.hit b { color: var(--signal); }
+  .track { height: 36px; border-radius: var(--r); background: var(--sunken);
+           border-color: var(--hairline-bright); }
+  .slot { border-right-color: var(--hairline); }
+  .slot .fill { opacity: .7; }
+  .gate { background: #4a505b; }
+  .gate.hit, .gate.hit b { color: var(--ink-soft); }
+  .gate.hit { background: var(--ink-soft); }
 
-  .score-line .value {
-    font-size: 34px; font-weight: 700;
-    background: var(--brand);
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-  }
+  .score-line .value { font-size: 30px; font-weight: 650; color: var(--ink); }
 
-  .contrib { height: 7px; background: rgba(2, 6, 23, .7); }
-  .contrib > i { background: var(--brand); }
+  .contrib { background: var(--sunken); }
+  .contrib > i { background: var(--signal); }
 
   /* -- investigation ---------------------------------------------------- */
 
   .module {
-    padding: 12px 12px; margin: 8px 0;
-    border: 1px solid var(--hairline);
-    border-radius: 12px;
-    background: rgba(2, 6, 23, .32);
+    padding: 12px; margin: 8px 0;
+    border: 1px solid var(--hairline); border-radius: 10px;
+    background: var(--sunken);
   }
   .module:last-child { border-bottom: 1px solid var(--hairline); }
   .module-name { font-weight: 600; color: var(--ink); }
 
   .summary {
-    font-size: 13.5px;
-    background: linear-gradient(100deg, rgba(34, 211, 238, .10), rgba(167, 139, 250, .07));
-    border: 1px solid rgba(34, 211, 238, .22);
+    background: rgba(79, 125, 243, .07);
+    border: 1px solid rgba(79, 125, 243, .22);
     border-left: 3px solid var(--signal);
-    border-radius: 12px;
-    padding: 12px 15px;
+    border-radius: var(--r);
   }
 
-  /* Nothing selected yet: a quiet radar instead of a bare sentence. */
-  #trace > p.dim:only-child {
-    position: relative; margin: 0;
-    padding: 118px 20px 34px; text-align: center;
-  }
-  #trace > p.dim:only-child::before,
-  #trace > p.dim:only-child::after {
-    content: ""; position: absolute; left: 50%; top: 26px;
-    width: 76px; height: 76px; margin-left: -38px; border-radius: 50%;
-  }
-  #trace > p.dim:only-child::before {
-    border: 1px solid rgba(34, 211, 238, .35);
-    background: radial-gradient(circle, rgba(34, 211, 238, .16) 0 18%,
-                transparent 19% 48%, rgba(34, 211, 238, .10) 49% 50%, transparent 51%);
-  }
-  #trace > p.dim:only-child::after {
-    background: conic-gradient(from 0deg, rgba(34, 211, 238, .45), transparent 28%);
-    animation: sweep-arm 2.4s linear 2;
-  }
+  #trace > p.dim:only-child { margin: 0; padding: 36px 16px; text-align: center; }
 
-  fieldset { border-radius: 12px; background: rgba(2, 6, 23, .3); }
-  .note { border-left-color: rgba(34, 211, 238, .35); }
-  .alert { border-radius: 10px; margin: 10px; border: 1px solid rgba(248, 113, 113, .3); }
+  fieldset { border-radius: 10px; background: transparent; }
+  .note { border-left-color: var(--hairline-bright); }
+  .alert { border-radius: var(--r); margin: 10px; border: 1px solid rgba(208, 86, 77, .3); }
+  .empty strong { color: var(--ink); }
+  .empty code { border-radius: 6px; background: var(--sunken); }
 
-  .empty strong {
-    font-size: 15px;
-    background: var(--brand);
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-  }
-  .empty code { border-radius: 8px; background: rgba(2, 6, 23, .7); }
-
-  .honesty { color: #6b7a92; }
-
-  /* Grid and flex children default to min-width:auto and refuse to shrink
-     below their content, which pushed panels off narrow screens. */
-  main > .stack, .stack > section, .controls > * { min-width: 0; }
-  .kv { grid-template-columns: max-content minmax(0, 1fr); }
   /* Break at spaces; split only long unbroken values such as JSON. */
+  .kv { grid-template-columns: max-content minmax(0, 1fr); }
   .kv dd, .features dd { min-width: 0; word-break: normal; overflow-wrap: anywhere; }
 
   @media (max-width: 560px) {
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .controls input[type="text"] { flex: 1 1 120px; }
     header .tagline { display: none; }
-    main { padding: 14px 12px 40px; }
+    main { padding: 12px 12px 36px; }
   }
-
-  /* ===================================================================
-     Motion layer.
-
-     Measured on this machine's integrated GPU at 3840x2160: with opaque
-     panels, everything below holds ~59-60 fps. Ambient motion lives in
-     small or pre-rasterised layers that the compositor only moves (no
-     blur filters, no translucent re-blending); everything else plays once,
-     on an event, and stops. All of it is transform and opacity.
-     =================================================================== */
-
-  /* -- ambient: two glow orbs drifting behind the panels ----------------- */
-
-  .orb {
-    position: fixed; z-index: 0; pointer-events: none;
-    width: 32vmax; height: 32vmax; border-radius: 50%;
-    opacity: .55; will-change: transform;
-  }
-  .orb.o1 {
-    left: -8vmax; top: -10vmax;
-    background: radial-gradient(circle, rgba(8, 145, 178, .5), transparent 66%);
-    animation: orb-a 22s ease-in-out infinite alternate;
-  }
-  .orb.o2 {
-    right: -8vmax; top: 16vmax;
-    background: radial-gradient(circle, rgba(124, 58, 237, .46), transparent 66%);
-    animation: orb-b 28s ease-in-out infinite alternate;
-  }
-  @keyframes orb-a { to { transform: translate3d(12vmax, 9vmax, 0) scale(1.08); } }
-  @keyframes orb-b { to { transform: translate3d(-10vmax, 12vmax, 0) scale(.94); } }
-
-  /* -- ambient: a beam gliding along the header's lower edge ------------ */
-
-  header { overflow: hidden; }
-  header .beam {
-    position: absolute; left: 0; bottom: 0; height: 2px; width: 28%;
-    pointer-events: none; will-change: transform;
-    background: linear-gradient(90deg, transparent, #22d3ee 35%, #c084fc 65%, transparent);
-    box-shadow: 0 0 12px rgba(34, 211, 238, .8);
-    animation: beam 5.5s cubic-bezier(.45, 0, .55, 1) infinite;
-  }
-  @keyframes beam {
-    0%   { transform: translateX(-110%); opacity: 0; }
-    12%  { opacity: 1; }
-    88%  { opacity: 1; }
-    100% { transform: translateX(370%); opacity: 0; }
-  }
-
-  /* -- the radar: always turning, quicker while work is in flight -------- */
-
-  header .brand-mark .arm { animation: sweep-arm 3.6s linear infinite; }
-  header .brand-mark .blip { animation: blip 3.6s ease-out infinite; }
-  header .brand-mark.scanning .arm { animation-duration: .9s; }
-  header .brand-mark.scanning .blip { animation-duration: .9s; }
-
-  /* -- the live heartbeat ---------------------------------------------- */
-
-  .pill.ok .dot::after { animation-iteration-count: infinite; }
-
-  /* -- empty investigation: a radar that keeps watching ----------------- */
-
-  #trace > p.dim:only-child::after { animation: sweep-arm 2.8s linear infinite; }
-
-  /* -- KPI tiles: shimmer on hover, flash when a value changes ---------- */
-
-  .stat::before {
-    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
-    pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .08), transparent);
-    transform: translateX(-120%);
-  }
-  .stat:hover::before { transition: transform 700ms var(--ease-out); transform: translateX(260%); }
-  .stat .n { display: inline-block; }
-  .stat.bump .n { animation: bump 700ms var(--ease-out); }
-  .stat.bump::after { animation: bar-flash 900ms var(--ease-out); }
-  @keyframes bump {
-    0%   { transform: translateY(0) scale(1); }
-    30%  { transform: translateY(-3px) scale(1.12); }
-    100% { transform: none; }
-  }
-  @keyframes bar-flash {
-    0%   { opacity: .35; }
-    25%  { opacity: 1; }
-    100% { opacity: .7; }
-  }
-
-  /* -- activity: a light sweep over each new decision -------------------- */
-
-  .row { position: relative; overflow: hidden; }
-  .row.fresh::after {
-    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
-    pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(34, 211, 238, .16), transparent);
-    animation: row-sweep 1100ms var(--ease-out) 200ms both;
-  }
-  @keyframes row-sweep {
-    from { transform: translateX(-110%); }
-    to   { transform: translateX(260%); }
-  }
-  /* A new block announces itself once with a ripple from its badge. */
-  .row.fresh.v-BLOCK .badge { position: relative; }
-  .row.fresh.v-BLOCK .badge::after {
-    content: ""; position: absolute; inset: -2px; border-radius: 999px;
-    border: 2px solid var(--block);
-    animation: ripple 1300ms var(--ease-out) 2;
-  }
-  @keyframes ripple {
-    from { transform: scale(1);   opacity: .9; }
-    to   { transform: scale(1.9); opacity: 0; }
-  }
-
-  /* -- weight track: slots fill one after another ----------------------- */
-
-  .slot:nth-child(2) .fill { transition-delay: 70ms; }
-  .slot:nth-child(3) .fill { transition-delay: 140ms; }
-  .slot:nth-child(4) .fill { transition-delay: 210ms; }
-  .slot:nth-child(5) .fill { transition-delay: 280ms; }
-  .slot:nth-child(6) .fill { transition-delay: 350ms; }
-  .slot:nth-child(7) .fill { transition-delay: 420ms; }
-
-  /* -- investigation: module cards rise in with a slight tilt ----------- */
-
-  .module.reveal { transform: translateY(10px) scale(.985); }
-  .module.reveal.in { animation: card-in 420ms var(--ease-out) forwards; }
-  @keyframes card-in {
-    from { opacity: 0; transform: translateY(10px) scale(.985); }
-    to   { opacity: 1; transform: none; }
-  }
-
-  /* -- gradient buttons: a shine passes on hover ------------------------ */
-
-  #lookup-go, #refresh, #skip { position: relative; overflow: hidden; }
-  #lookup-go::after, #refresh::after, #skip::after {
-    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 50%;
-    pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
-    transform: translateX(-130%) skewX(-18deg);
-  }
-  #lookup-go:hover::after, #refresh:hover::after, #skip:hover::after {
-    transition: transform 650ms var(--ease-out);
-    transform: translateX(260%) skewX(-18deg);
-  }
-
-  /* -- the intro gets the same ambient life ------------------------------ */
-
-  #intro .card { animation: card-float 6s ease-in-out infinite alternate; }
-  @keyframes card-float { to { transform: translateY(-6px); } }
 
   /* ===================================================================
      Reduced motion — the information stays, the movement goes.
@@ -1328,35 +995,19 @@
     .row.fresh { animation: none; }
     .row.fresh .edge { animation: none; opacity: 1; }
     .rail.scanning .sweep { animation: none; opacity: 0; }
-    /* Theme layer: the ambient motion stops; every value is still shown. */
-    .bg-nodes-flag .bg-node--flag, .brand-mark .arm,
-    .pill.ok .dot::after,
-    #trace > p.dim:only-child::after { animation: none !important; }
-    .brand-mark .blip { animation: none !important; opacity: 1; }
-    .stats.first .stat { opacity: 1; animation: none; }
-    .stat:hover, .row:hover, button:hover { transform: none; }
-    /* Motion layer: ambient loops stop, one-shot effects are skipped. */
-    .orb, header .beam, #intro .card, .stat.bump .n, .stat.bump::after,
-    .row.fresh::after, .row.fresh.v-BLOCK .badge::after,
-    #trace > p.dim:only-child::after { animation: none !important; }
-    header .beam, .row.fresh::after, .row.fresh.v-BLOCK .badge::after { display: none; }
-    .stat::before, #lookup-go::after, #refresh::after, #skip::after { display: none; }
   }
 </style>
 </head>
 <body>
-<div class="orb o1" aria-hidden="true"></div>
-<div class="orb o2" aria-hidden="true"></div>
-<div class="grid-overlay" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="brandgrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#22d3ee"></stop>
-      <stop offset="1" stop-color="#c084fc"></stop>
+      <stop offset="0" stop-color="#4f7df3"></stop>
+      <stop offset="1" stop-color="#4f7df3"></stop>
     </linearGradient>
     <radialGradient id="sweepfade" cx="20" cy="21" r="9" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#22d3ee" stop-opacity=".05"></stop>
-      <stop offset="1" stop-color="#22d3ee" stop-opacity=".55"></stop>
+      <stop offset="0" stop-color="#4f7df3" stop-opacity=".05"></stop>
+      <stop offset="1" stop-color="#4f7df3" stop-opacity=".55"></stop>
     </radialGradient>
   </defs>
 </svg>
@@ -1621,7 +1272,6 @@
       <span class="pill" id="conn"><span class="dot"></span><span id="conn-text">Connecting</span></span>
       <button id="signout" style="display:none">Sign out</button>
     </div>
-    <i class="beam" aria-hidden="true"></i>
   </header>
 
   <main>
@@ -1661,9 +1311,6 @@
                    size="20" aria-label="Domain to check">
             <button id="lookup-go">Score it</button>
           </div>
-          <p class="note">Scores the name now using this API process&rsquo;s own
-             engine. Nothing is enforced and no DNS response is sent, so this
-             cannot block anything.</p>
           <div id="lookup-out" class="swap"></div>
         </div>
       </section>
@@ -1697,11 +1344,6 @@
 
     </div>
   </main>
-
-  <p class="honesty">
-    Local development only &mdash; no authentication. These are internal debug signals,
-    not evaluation metrics: accuracy has not yet been measured against any labelled set.
-  </p>
 </div>
 
 <script>
@@ -1848,9 +1490,9 @@ function buildRail(host, width, height) {
       aria-label="Pipeline: ${STAGES.join(", ")}">
       <defs>
         <linearGradient id="sweepgrad" x1="0" x2="1">
-          <stop offset="0"  stop-color="#22d3ee" stop-opacity="0"></stop>
-          <stop offset=".5" stop-color="#22d3ee" stop-opacity=".5"></stop>
-          <stop offset="1"  stop-color="#22d3ee" stop-opacity="0"></stop>
+          <stop offset="0"  stop-color="#4f7df3" stop-opacity="0"></stop>
+          <stop offset=".5" stop-color="#4f7df3" stop-opacity=".5"></stop>
+          <stop offset="1"  stop-color="#4f7df3" stop-opacity="0"></stop>
         </linearGradient>
       </defs>
       <line class="track" x1="${pad}" y1="${y}" x2="${pad + span}" y2="${y}"></line>
@@ -2017,8 +1659,7 @@ async function loadAlerts() {
         <div class="mono dim" style="font-size:11.5px; margin-top:4px; word-break:break-all">
           ${a.top_domains.map((d) => `${esc(d.qname)} &times;${esc(d.count)}`).join("<br>")}
         </div>
-      </div>`).join("") +
-      `<p class="note">${esc(data.note)}</p>`;
+      </div>`).join("");
   } catch (err) {
     if ($("alerts").querySelector(".mono")) {
       $("alerts").classList.add("stale");   /* keep last known, mark it stale */
@@ -2260,9 +1901,7 @@ function contributionTrace(explanation) {
       <dt>counted weight</dt><dd class="mono">${num(explanation.counted_weight, 2)}</dd>
       ${excluded.length ? `<dt>excluded</dt><dd class="mono">${esc(excluded.join(", "))}</dd>` : ""}
       ${explanation.reason ? `<dt>reason</dt><dd>${esc(explanation.reason)}</dd>` : ""}
-    </dl>` + (explanation.weights_are_tuned === false
-      ? `<p class="note">Weights are configured defaults. They have not been
-           tuned against measured false positives.</p>` : "");
+    </dl>`;
 }
 
 function enforcementBlock(enforcement) {
@@ -2426,8 +2065,6 @@ function renderMode(mode) {
       `<span>${esc(m)} &middot; implemented, not enabled</span>`).join("")}</div>` : ""}
     ${planned.length ? `<div class="roadmap">${planned.map((m) =>
       `<span>${esc(m)} &middot; not implemented</span>`).join("")}</div>` : ""}
-    <p class="note"><strong>These switches change this API process only.</strong>
-      ${esc(mode.scope)}</p>
     <p class="note dim" id="mode-status"></p>`;
 
   $("mode").querySelectorAll("[data-module]").forEach((box) => {
