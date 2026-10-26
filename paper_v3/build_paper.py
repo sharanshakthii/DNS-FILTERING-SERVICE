@@ -799,11 +799,11 @@ P("In Mode A on the first run, the mean cost of one evaluation was "
 TAB("VII", "End-to-End Added Latency, Mode B (ms, p50 / p99)",
     ["Case", "First release (Linux)", "Final code (Windows)",
      "Upstream"],
-    [["No modules (floor)", "0.034 / 1.512", "0.260 / 0.557", "300 / 300"],
-     ["Five modules", "1.090 / 4.108", "1.202 / 11.855", "300 / 300"],
-     ["Enforced block", "0.278 / 7.573", "0.560 / 2.583", "0 / 0"],
-     ["Module unavailable", "0.191 / 2.386", "0.650 / 1.279", "300 / 300"]],
-    [2.6, 2.15, 2.15, 1.7],
+    [["Forwarded, no modules", "0.034 / 1.512", "0.260 / 0.557", "300 / 300"],
+     ["Forwarded, 5 modules", "1.090 / 4.108", "1.202 / 11.855", "300 / 300"],
+     ["Blocked (enforced)", "0.278 / 7.573", "0.560 / 2.583", "0 / 0"],
+     ["Forwarded, module down", "0.191 / 2.386", "0.650 / 1.279", "300 / 300"]],
+    [2.9, 2.05, 2.05, 1.6],
     note="300 queries per case. Upstream: queries forwarded according to the "
          "proxy's records / queries received at the stub resolver (final run; "
          "the first run recorded the same proxy counts).")
@@ -1034,6 +1034,34 @@ def borders(table, val="single", sz=4, edges=("top", "left", "bottom",
     tblpr_insert(tblPr, b)
 
 
+def fix_grid(table, widths_cm):
+    """Make the table grid agree with the cell widths, and fix the layout.
+
+    python-docx writes an equal-width grid across the full page. Word draws
+    from the cell widths, but LibreOffice, Google Docs and most converters
+    draw from the grid, so the table came out page-wide there, overflowing
+    the column and hiding the label column. A matching grid, a fixed total
+    width and a fixed layout make every renderer draw the same table.
+    """
+    twips = [int(round(w / 2.54 * 1440)) for w in widths_cm]
+    tbl = table._tbl
+    grid = tbl.find(qn("w:tblGrid"))
+    for col, w in zip(grid.findall(qn("w:gridCol")), twips):
+        col.set(qn("w:w"), str(w))
+    tblPr = tbl.tblPr
+    tblW = tblPr.find(qn("w:tblW"))
+    if tblW is None:
+        tblW = OxmlElement("w:tblW")
+        tblpr_insert(tblPr, tblW)
+    tblW.set(qn("w:w"), str(sum(twips)))
+    tblW.set(qn("w:type"), "dxa")
+    layout = tblPr.find(qn("w:tblLayout"))
+    if layout is None:
+        layout = OxmlElement("w:tblLayout")
+        tblpr_insert(tblPr, layout)
+    layout.set(qn("w:type"), "fixed")
+
+
 def cell_margins(table, cm=0.08):
     tblPr = table._tbl.tblPr
     mar = OxmlElement("w:tblCellMar")
@@ -1202,6 +1230,7 @@ for blk in B:
                 q.paragraph_format.alignment = C if i else L
                 rich(q, str(v), size=body_size, bold=(ri in bold_rows))
         keep_table_together(t)
+        fix_grid(t, widths)
         if note:
             p = para(doc, align=J, before=2, after=6)
             rich(p, note, size=7.5)
