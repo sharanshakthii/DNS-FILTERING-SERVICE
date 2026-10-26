@@ -308,8 +308,9 @@ H1("III", "Research Questions and Design Requirements")
 P("We ask three research questions. {b}RQ1:{/b} Does combining TI, domain "
   "age, registration age, typosquat, DGA and beaconing evidence under a "
   "transparent weighted mean detect more than any single signal, and if "
-  "not, why? {b}RQ2:{/b} Do the answers from a controlled synthetic "
-  "benchmark hold on real, independently labelled domains? {b}RQ3:{/b} "
+  "not, why? {b}RQ2:{/b} Do the aggregation behaviours observed on a "
+  "controlled synthetic benchmark persist on a real-world domain set using "
+  "source-derived labels? {b}RQ3:{/b} "
   "How much latency does filtering add, per module and end to end?")
 P("Four requirements shape the design. {b}R1 (data minimisation):{/b} "
   "store no more about a client than the analysis needs. {b}R2 (explicit "
