@@ -2,7 +2,7 @@
 """Builds the PRJ_112 IEEE conference paper, v3 (A4, two columns).
 
 Usage:  python paper_v3/build_paper.py
-Output: paper_v3/PRJ_112_IEEE_Paper_v12.docx
+Output: paper_v3/PRJ_112_IEEE_Paper_v13.docx
 
 Layout follows the IEEE conference template (A4): Times New Roman, 10 pt
 body, two 8.86 cm columns with a 0.42 cm gap, margins 1.9 cm top, 4.3 cm
@@ -25,7 +25,7 @@ from docx.shared import Cm, Pt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG = os.path.join(HERE, "figures")
-OUT = os.path.join(HERE, "PRJ_112_IEEE_Paper_v12.docx")
+OUT = os.path.join(HERE, "PRJ_112_IEEE_Paper_v13.docx")
 
 PAGE_W, PAGE_H = 21.0, 29.7
 M_TOP, M_BOTTOM, M_SIDE = 1.9, 4.3, 1.43
@@ -177,7 +177,8 @@ ABSTRACT = (
     "raises recall from 0.072 to about 0.41 but the false-positive rate "
     "from 0.002 to about 0.09, so neither rule is a free fix. Of 1,071 "
     "automated tests, 1,069 pass and 2 are skipped; filtering adds a "
-    "median of 1.09 ms to a forwarded query on the original test machine."
+    "median of 1.09 ms to a forwarded query on the original Linux host and "
+    "1.20 ms when re-measured on the final code."
 )
 ACKNOWLEDGMENT = (
     "The authors thank the Presidency School of Computer Science and "
@@ -773,37 +774,38 @@ P("Of the 500 malicious domains, 213 (42.6%) were subdomains of shared "
   "this class, coverage has to come from feeds, which is why live mode "
   "consults several.")
 H2("G", "Cost per Query (RQ3)")
-P("Table VII gives the end-to-end added latency in Mode B. With all five "
-  "modules, filtering added a median of 1.09 ms and a 99th percentile of "
-  "4.11 ms to a forwarded query. According to the proxy's own records, "
-  "none of the 300 queries in the enforced-block case was forwarded. In "
-  "Mode A, the mean cost of one evaluation was "
+P("Table VII gives the end-to-end added latency in Mode B for two runs: "
+  "the first release on the Linux host (commit a52ae7b) and the final code "
+  "on a Windows 11 laptop with Python 3.13.5 (commit 145852e). With all "
+  "five modules, filtering added a median of 1.09 ms in the first run and "
+  "1.20 ms in the second; the 99th percentile rose from 4.11 to 11.9 ms, a "
+  "longer tail on the laptop. For the final run we added a counter to the "
+  "stub resolver itself: it received none of the 300 blocked queries and "
+  "all 300 in every forwarded case, which confirms the enforcement result "
+  "independently of the proxy's own records. The final code also records a "
+  "blocked query's latency before writing its log line; the first release "
+  "counted that write, which costs little on Linux but several "
+  "milliseconds on the laptop.")
+P("In Mode A on the first run, the mean cost of one evaluation was "
   "0.0027 ms for NRD, 0.0028 ms for TI, 0.0178 ms for beaconing, "
   "0.0256 ms for DGA and 0.0518 ms for typosquat, which compares the name "
   "with every brand and costs about 18 times as much as the indexed TI "
-  "lookup. Dispatching all five took a median of 0.143 ms (99th "
-  "percentile 0.251 ms) over an engine floor of 0.001 ms. RDAP, which adds "
-  "only a cache read to the query path, was not part of this "
-  "measurement.")
-P("We repeated both modes on the final code (commit 145852e) on a Windows "
-  "11 laptop with Python 3.13.5, after adding a counter to the stub "
-  "resolver itself. The stub received none of the 300 blocked queries and "
-  "all 300 queries in every forwarded case, which confirms the enforcement "
-  "result independently of the proxy's records. With all five modules the "
-  "median added latency was 1.20 ms, with a longer tail on this machine "
-  "(99th percentile 11.9 ms); a blocked query took a median of 0.56 ms; "
-  "and typosquat was again the most expensive module, at about 15 times "
-  "the cost of the TI lookup. The final code records a blocked query's "
-  "latency before writing its log line; the first release counted that "
-  "write, which costs little on Linux but several milliseconds on this "
-  "laptop. The ranking of modules and cases is unchanged.")
-TAB("VII", "End-to-End Added Latency, Mode B (ms)",
-    ["Case", "p50", "p90", "p99", "Upstream"],
-    [["No modules (floor)", "0.034", "0.218", "1.512", "300/300"],
-     ["Five modules, forwarded", "1.090", "1.882", "4.108", "300/300"],
-     ["Enforced block", "0.278", "3.041", "7.573", "0/300"],
-     ["Module unavailable", "0.191", "0.659", "2.386", "300/300"]],
-    [3.4, 1.2, 1.2, 1.2, 1.6])
+  "lookup (about 15 times in the final run). Dispatching all five took a "
+  "median of 0.143 ms (99th percentile 0.251 ms) over an engine floor of "
+  "0.001 ms. The ranking of modules and cases is the same in both runs. "
+  "RDAP, which adds only a cache read to the query path, was not part of "
+  "either measurement.")
+TAB("VII", "End-to-End Added Latency, Mode B (ms, p50 / p99)",
+    ["Case", "First release (Linux)", "Final code (Windows)",
+     "Upstream"],
+    [["No modules (floor)", "0.034 / 1.512", "0.260 / 0.557", "300 / 300"],
+     ["Five modules", "1.090 / 4.108", "1.202 / 11.855", "300 / 300"],
+     ["Enforced block", "0.278 / 7.573", "0.560 / 2.583", "0 / 0"],
+     ["Module unavailable", "0.191 / 2.386", "0.650 / 1.279", "300 / 300"]],
+    [2.6, 2.15, 2.15, 1.7],
+    note="300 queries per case. Upstream: queries forwarded according to the "
+         "proxy's records / queries received at the stub resolver (final run; "
+         "the first run recorded the same proxy counts).")
 H2("H", "Max and Noisy-OR on the Same Evidence")
 P("To test whether the mean is simply the wrong rule, we re-combined the "
   "same module outputs with two common alternatives: the maximum score, and "
