@@ -37,6 +37,13 @@
   // The guardians: original characters drawn in code — cloaked sentinels of
   // light, no faces. Each has its own colour and chest emblem.
   var GCOL = [[.5, .9, 1], [.74, .66, 1], [1, .8, .46]];   // network, intelligence, security
+  // The gateway shows the world as it stands at this story moment (the three
+  // assembled, links lit, the column rising, no shield yet), made calm: no
+  // corruption, no adversary. Only the ambience moves, on its own clock.
+  var TAB_T = 11.58, OVR = null;
+  var LIFT_AT = (function () { var m = /[?&]lift=(\d+)/.exec(location.search); return m ? +m[1] : -1; })();
+  // The Impostor: the story's adversary, standing outside the city.
+  var VIL = [-135, 0, -2], VSCALE = 4.0, VCOL = [1, .24, .2];
   var CORE = [0, 26, 0];
   var DOME_R = 115;
 
@@ -45,7 +52,8 @@
   function $(s) { return intro.querySelector(s); }
   var el = {
     gl: $(".pi-gl"), fx: $(".pi-fx"), alert: $(".pi-alert"), corrupt: $(".pi-corrupt"),
-    chapter: $(".pi-chapter"), roles: intro.querySelectorAll(".pi-role"), meter: $(".pi-meter"),
+    chapter: $(".pi-chapter"), roles: intro.querySelectorAll(".pi-role:not(.pi-villain)"), meter: $(".pi-meter"),
+    villainCard: $(".pi-villain"),
     seen: $(".pi-seen"), blocked: $(".pi-blocked"), passed: $(".pi-passed"), sub: $(".pi-sub"),
     qtag: $(".pi-qtag"), rail: intro.querySelectorAll(".pi-rail li"), railBox: $(".pi-rail"),
     card: $(".pi-card"), cardRows: intro.querySelectorAll(".pi-card li"), cardR: $(".pi-card-r"), cardV: $(".pi-card-v"),
@@ -93,7 +101,7 @@
 
   var small = Math.min(window.innerWidth, window.innerHeight) < 600;
   var weak = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 4 || small;
-  var Q = { blocks: weak ? 11 : 15, dust: weak ? 500 : 1100, dpr: Math.min(window.devicePixelRatio || 1, weak ? 1 : 1.25), fps: 60, requests: weak ? 110 : 150 };
+  var Q = { blocks: weak ? 11 : 15, dust: weak ? 500 : 1100, dpr: Math.min(window.devicePixelRatio || 1, weak ? 1 : 1.25), fps: 60, glow: true, requests: weak ? 110 : 150 };
 
   /* -- the world ---------------------------------------------------------------- */
 
@@ -163,7 +171,7 @@
     list.forEach(function (L) {
       var A = L[0].p, Bp = L[1].p, mid = [(A[0] + Bp[0]) / 2, Math.max(A[1], Bp[1]) + L[2] * .35, (A[2] + Bp[2]) / 2];
       var dm = dxz(mid), w = R();
-      var infect = R() < .7 ? S.invade + .5 + Math.hypot(mid[0] - entry[0], mid[2] - entry[2]) / 70 : NEVER;
+      var infect = R() < .7 ? S.invade + 1.05 + Math.hypot(mid[0] - entry[0], mid[2] - entry[2]) / 70 : NEVER;
       var N = 12, prev = A;
       for (var s = 1; s <= N; s++) {
         var u = s / N, v = 1 - u;
@@ -225,6 +233,7 @@
     }
 
     W.guard = [0, 1, 2].map(function (k) { return new Float32Array(guardian(k, seg)); });
+    W.villain = new Float32Array(villain(seg));
     W.grid = new Float32Array(grid.concat(bld));
     W.arcV = new Float32Array(arcs);
     W.plat = new Float32Array(plat);
@@ -279,11 +288,11 @@
 
     // four corrupted links that carry a name tag during the invasion
     var TAGN = ["paypa1-secure-login.example", "xk2q9vbz7rtw.example", "free-gift-claim.example", "wallet-unlock-now.example"];
-    var cand = W.arcs.filter(function (a) { return a.infect > S.invade + .6 && a.infect < S.invade + 1.9 && a.dm > 30; });
+    var cand = W.arcs.filter(function (a) { return a.infect > S.invade + 1.15 && a.infect < S.invade + 2.4 && a.dm > 30; });
     W.tags = [];
     for (var ti = 0; ti < 4 && cand.length; ti++) {
       var pick = cand.splice(Math.floor(cand.length * ((ti * .37 + .11) % 1)), 1)[0];
-      W.tags.push({ arc: pick, name: TAGN[ti], t: S.invade + .9 + ti * .45 });
+      W.tags.push({ arc: pick, name: TAGN[ti], t: S.invade + 1.4 + ti * .45 });
     }
   }
   // A cloaked sentinel: a lathed silhouette (cloak, shoulders, hood), a
@@ -351,11 +360,68 @@
     return out;
   }
 
+  // The Impostor: a torn cloak with a pointed hood, slanted eye slits and a
+  // broken-chain emblem. Same local space as a guardian, scaled up.
+  function villain(seg) {
+    var out = [], H = 9.6, K = VSCALE, VR = rng(66);
+    var PROF = [[0, 2.6], [1.1, 2.2], [2.4, 1.8], [3.7, 1.5], [4.8, 1.45], [5.7, 1.7], [6.4, 2.15],
+      [6.9, 1.9], [7.3, 1.2], [7.9, 1.0], [8.5, .9], [9.0, .62], [9.35, .3], [9.6, .02]];
+    var Z = .72, SEG = 26, MER = 18;
+    function pt(y, r, a) { return [Math.cos(a) * r * K, y * K, Math.sin(a) * r * Z * K]; }
+    function inf(y, w) { return [0, 0, Math.min(1, y / H), w]; }
+    var jag = [];                                      // a torn hem: each fold its own length
+    for (var j0 = 0; j0 <= SEG; j0++) jag.push(.6 + VR() * .9);
+    PROF.forEach(function (pr, k) {
+      var y = pr[0], r = pr[1];
+      for (var j = 0; j < SEG; j++) {
+        var a0 = j / SEG * 6.2832, a1 = (j + 1) / SEG * 6.2832;
+        var y0 = k === 0 ? y - jag[j] * .5 : y, y1 = k === 0 ? y - jag[j + 1] * .5 : y;
+        seg(out, pt(y0, r, a0), pt(y1, r, a1), [1, .3, .26, k === 0 ? .55 : .16], inf(Math.max(0, y0), 1), inf(Math.max(0, y1), 1));
+      }
+      if (k + 1 < PROF.length) {
+        var y2 = PROF[k + 1][0], r2 = PROF[k + 1][1];
+        for (var m = 0; m < MER; m++) {
+          var am = m / MER * 6.2832 + .07, base = k === 0 ? y - jag[Math.round(m / MER * SEG)] * .5 : y;
+          seg(out, pt(base, r, am), pt(y2, r2, am), [1, .32, .28, .34], inf(Math.max(0, base), 1), inf(y2, 1));
+        }
+      }
+    });
+    // two slanted eye slits
+    [[1.22, 1.46, 8.28, 8.42], [1.68, 1.92, 8.42, 8.28]].forEach(function (e) {
+      for (var w = 0; w < 2; w++) {
+        var dy = w * .06;
+        seg(out, pt(e[2] + dy, .98, e[0]), pt(e[3] + dy, .98, e[1]), [1, .55, .45, 1], inf(e[2], 1), inf(e[3], 1));
+      }
+    });
+    // emblem: a broken chain, two links pulled apart with a crack between
+    var ez = (1.55 * Z + .3) * K, ey = 5.5 * K, s = .55 * K;
+    function ln(x0, y0, x1, y1) { seg(out, [x0 * s, ey + y0 * s, ez], [x1 * s, ey + y1 * s, ez], [1, .7, .6, 1], inf(5.5, 1), inf(5.5, 1)); }
+    [[-.42, .12], [.42, -.12]].forEach(function (c0) {
+      for (var q = 0; q < 16; q++) {
+        var b0 = q / 16 * 6.2832, b1 = (q + 1) / 16 * 6.2832;
+        ln(c0[0] + Math.cos(b0) * .34, c0[1] + Math.sin(b0) * .2, c0[0] + Math.cos(b1) * .34, c0[1] + Math.sin(b1) * .2);
+      }
+    });
+    ln(-.08, .32, .02, .1); ln(.02, .1, -.06, -.06); ln(-.06, -.06, .06, -.3);
+    return out;
+  }
+  // Where the Impostor stands, how much of it is formed, and how it glitches.
+  function vPlace(t, cam) {
+    var hit = W.firstHit || 99;
+    var form = (t - 2.35) / .8 * 1.08;
+    var gone = 1.08 - (t - hit - .45) / 1.1 * 1.08;           // dissolves after the strike
+    var g = Math.sin(t * 37) * Math.sin(t * 11.3);            // glitch: brief sideways jumps
+    var jx = Math.abs(g) > .82 ? g * 2.4 : 0, recoil = t > hit ? Math.min(1, (t - hit) / .35) * 7 : 0;
+    var p = [VIL[0] - recoil * .78 + jx, 0, VIL[2] - recoil * .62];
+    return { p: p, yaw: Math.atan2(cam[0] - p[0], cam[2] - p[2]), rev: Math.min(form, gone), a: Math.abs(g) > .9 ? .45 : 1 };
+  }
+
   // Where a guardian is at time t: gliding in from deep in the city, then
   // hovering on the platform, always facing the camera.
   function gPlace(i, t, cam) {
     var g = G[i], e = ENTER[i], out = norm([g[0], 0, g[2]]), run = 1 - easeOut((t - e + .1) / .9);
-    var p = [g[0] + out[0] * 26 * run, .2 + .14 * Math.sin(t * 1.7 + i * 2.1), g[2] + out[2] * 26 * run];
+    var hov = OVR ? OVR.time : t;
+    var p = [g[0] + out[0] * 26 * run, .2 + .14 * Math.sin(hov * 1.7 + i * 2.1), g[2] + out[2] * 26 * run];
     return { p: p, yaw: Math.atan2(cam[0] - p[0], cam[2] - p[2]), rev: (t - e + .05) / .7 * 1.08, a: 1 - smooth(15.2, 16.0, t) };
   }
   function gLocal(gp, v) {
@@ -512,7 +578,9 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, dynL.b); gl.bufferData(gl.ARRAY_BUFFER, dynL.data.byteLength, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, dynP.b); gl.bufferData(gl.ARRAY_BUFFER, dynP.data.byteLength, gl.DYNAMIC_DRAW);
     BUF.guard = W.guard.map(staticBuf);
+    BUF.villain = staticBuf(W.villain);
     gl.disable(gl.DEPTH_TEST);
+    initGlow();
   }
 
   function bindAttribs(prog, buf) {
@@ -551,6 +619,15 @@
   function dynamic(t) {
     dynL.n = 0; dynP.n = 0;
     var Rd = t >= S.shield ? domeR(t) : 0;
+    var tt = OVR ? OVR.time : t, cleanR = OVR ? 1e9 : Rd;   // the gateway is calm
+    if (OVR) {                                                 // motes drifting up through the scene
+      var MR = rng(77);
+      for (var mk = 0; mk < 90; mk++) {
+        var mx = (MR() - .5) * 90, mz = (MR() - .5) * 70 - 4, span = 24 + MR() * 20, sp2 = .6 + MR() * 1.4;
+        var my = (MR() * span + tt * sp2) % span, fa2 = Math.sin(Math.PI * my / span);
+        pushP([mx + Math.sin(tt * .3 + mk) * 1.5, my, mz], MR() < .3 ? WHITE : BLUE, .55 * fa2, .45 + MR() * .5);
+      }
+    }
 
     // the first particle
     if (t < 2.9) {
@@ -561,13 +638,13 @@
     // the core returns as the shield's heart, and as the logo's source
     if (t > S.assemble + 1.4) {
       var on = smooth(S.assemble + 1.4, S.shield, t) * (1 - smooth(16.2, 16.9, t));
-      pushP([0, 6.6, 0], WHITE, on, 3 + 2 * Math.sin(t * 6));
+      pushP([0, 6.6, 0], WHITE, on, 3 + 2 * Math.sin(tt * 6));
       pushP(CORE, WHITE, smooth(S.reveal, S.reveal + .6, t) * (1 - smooth(15.4, 16.2, t)), 3 + 10 * smooth(S.reveal, 15.2, t));
     }
 
     // invasion: the red signal arrives, then corruption moves along links
-    if (t > S.invade - .1 && t < S.invade + .9) {
-      var u = easeIO((t - S.invade + .1) / .9), from = [-260, 90, -200];
+    if (t > S.invade + .35 && t < S.invade + 1.15) {
+      var u = easeIO((t - S.invade - .35) / .7), from = [VIL[0] + 2.5, 5.5 * VSCALE, VIL[2] + 2];
       for (var k = 0; k < 10; k++) {
         var uk = clamp(u - k * .02, 0, 1);
         pushP([from[0] + (W.entry[0] - from[0]) * uk, from[1] + (W.entry[1] - from[1]) * uk, from[2] + (W.entry[2] - from[2]) * uk], RED, (1 - k / 10) * .9, 3.2 - k * .2);
@@ -576,7 +653,7 @@
     var corrupted = 0;
     for (var i = 0; i < W.arcs.length; i++) {
       var a = W.arcs[i];
-      if (t < a.infect || a.dm <= Rd) continue;
+      if (t < a.infect || a.dm <= cleanR) continue;
       corrupted++;
       if (i % 2) continue;
       var pp = ((t - a.infect) * .7 + a.w) % 1;
@@ -598,11 +675,29 @@
       }
     });
 
+    // the Impostor's eyes and emblem burn; it falls apart into embers
+    var vp = vPlace(t, CAM ? CAM.p : [0, 20, 60]);
+    if (vp.rev > .2 && !OVR) {
+      var vo = smooth(.2, .9, vp.rev);
+      pushP(gLocal(vp, [0, 8.35 * VSCALE, .7 * VSCALE]), [1, .35, .3], .8 * vo, 2.6);
+      pushP(gLocal(vp, [0, 5.5 * VSCALE, 1.5 * VSCALE]), [1, .3, .25], .55 * vo * (.8 + .2 * Math.sin(t * 9)), 4.5);
+    }
+    if (W.firstHit && t > W.firstHit + .4 && t < W.firstHit + 2.8) {
+      var ER = rng(91);
+      for (var ek = 0; ek < 70; ek++) {
+        var ey0 = ER() * 9.4, born = W.firstHit + .45 + (1 - ey0 / 9.6) * 1.1, age3 = t - born;
+        var ang3 = ER() * 6.28, rr3 = .4 + ER() * 1.6, drift = ER();
+        if (age3 < 0 || age3 > 1.3) continue;
+        pushP(gLocal(vp, [Math.cos(ang3) * rr3 * VSCALE + drift * age3 * 9, (ey0 + age3 * 2.5) * VSCALE, Math.sin(ang3) * rr3 * VSCALE * .7]),
+              age3 < .25 ? [1, .8, .6] : RED, (1 - age3 / 1.3) * .9, 1.4);
+      }
+    }
+
     // the guardians' inner light: emblem and visor glow
     G.forEach(function (g, i) {
       var gp = gPlace(i, t, CAM ? CAM.p : [0, 0, 0]);
       if (gp.rev < .6 || gp.a <= 0) return;
-      var on = smooth(.6, 1.0, gp.rev) * gp.a, pulse = .85 + .15 * Math.sin(t * 4 + i);
+      var on = smooth(.6, 1.0, gp.rev) * gp.a, pulse = .85 + .15 * Math.sin(tt * 4 + i);
       pushP(gLocal(gp, [0, 5.4, 1.4]), GCOL[i], .5 * on * pulse, 2.4);
       pushP(gLocal(gp, [0, 8.4, .72]), WHITE, .6 * on, .8);
       if (t - ENTER[i] < 1.2) {            // sparks rising as it forms
@@ -650,7 +745,7 @@
         pushL(top[j], top[(j + 1) % 3], BLUE, link * .8);
         pushL(top[j], cen, WHITE, link * .7);
         for (var s = 0; s < 3; s++) {          // energy running inward
-          var f = ((t * 1.3 + s / 3 + j * .17) % 1);
+          var f = ((tt * 1.3 + s / 3 + j * .17) % 1);
           pushP([top[j][0] + (cen[0] - top[j][0]) * f, top[j][1] + (cen[1] - top[j][1]) * f, top[j][2] + (cen[2] - top[j][2]) * f], WHITE, link, 1.6);
         }
       }
@@ -738,11 +833,11 @@
 
   function draw(t) {
     var asp = CW / CH, fov = (asp < 1 ? 64 : 50) * Math.PI / 180;
-    CAM = camAt(t);
+    CAM = OVR ? OVR.cam(OVR.time) : camAt(t);
     VP = mul(perspective(fov, asp, .4, 900), lookAt(CAM.p, CAM.c, [0, 1, 0]));
     var px = CH / 2 / Math.tan(fov / 2);
     var revealR = 260 * easeOut((t - 1.85) / 1.3);
-    var shieldR = t >= S.shield ? domeR(t) : 0;
+    var shieldR = OVR ? 1e4 : t >= S.shield ? domeR(t) : 0;   // 1e4: every link clean
     var bright = 1 - .78 * smooth(15.0, 16.2, t);
     var spoke = smooth(S.assemble + .2, S.assemble + 1.8, t);
     var domeA = smooth(S.shield, S.shield + .5, t) * (1 - .6 * smooth(15.0, 16.0, t));
@@ -754,7 +849,7 @@
 
     var L = P.line; gl.useProgram(L.p);
     gl.uniformMatrix4fv(L.u.uVP, false, VP); gl.uniform3fv(L.u.uCam, CAM.p);
-    gl.uniform1f(L.u.uTime, t); gl.uniform1f(L.u.uRevealR, revealR); gl.uniform1f(L.u.uShieldR, shieldR);
+    gl.uniform1f(L.u.uTime, OVR ? OVR.time : t); gl.uniform1f(L.u.uRevealR, revealR); gl.uniform1f(L.u.uShieldR, shieldR);
     gl.uniform1f(L.u.uSpoke, spoke); gl.uniform1f(L.u.uBright, bright); gl.uniform1f(L.u.uDome, domeA);
     [[BUF.grid, 0], [BUF.arcs, 1], [BUF.plat, 2]].forEach(function (d) {
       gl.uniform1f(L.u.uKind, d[1]); bindAttribs(L, d[0].b); gl.drawArrays(gl.LINES, 0, d[0].n);
@@ -763,7 +858,7 @@
     var stats = dynamic(t);
     var Pp = P.pt; gl.useProgram(Pp.p);
     gl.uniformMatrix4fv(Pp.u.uVP, false, VP); gl.uniform3fv(Pp.u.uCam, CAM.p);
-    gl.uniform1f(Pp.u.uTime, t); gl.uniform1f(Pp.u.uRevealR, revealR); gl.uniform1f(Pp.u.uShieldR, shieldR);
+    gl.uniform1f(Pp.u.uTime, OVR ? OVR.time : t); gl.uniform1f(Pp.u.uRevealR, revealR); gl.uniform1f(Pp.u.uShieldR, shieldR);
     gl.uniform1f(Pp.u.uPx, px); gl.uniform1f(Pp.u.uBright, bright);
     bindAttribs(Pp, BUF.pts.b); gl.drawArrays(gl.POINTS, 0, BUF.pts.n);
 
@@ -778,6 +873,13 @@
       bindAttribs(L, BUF.guard[i].b); gl.drawArrays(gl.LINES, 0, BUF.guard[i].n);
     });
 
+    var vpl = vPlace(t, CAM.p);
+    if (vpl.rev > 0 && !OVR) {
+      gl.uniform3fv(L.u.uOff, vpl.p); gl.uniform1f(L.u.uYaw, vpl.yaw); gl.uniform1f(L.u.uGRev, vpl.rev);
+      gl.uniform3fv(L.u.uGCol, VCOL); gl.uniform1f(L.u.uGA, vpl.a * (1 - smooth(15.2, 16.0, t)));
+      bindAttribs(L, BUF.villain.b); gl.drawArrays(gl.LINES, 0, BUF.villain.n);
+    }
+
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.useProgram(L.p);
     if (domeA > 0) { gl.uniform1f(L.u.uKind, 3); bindAttribs(L, BUF.dome.b); gl.drawArrays(gl.LINES, 0, BUF.dome.n); }
@@ -791,8 +893,108 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, dynP.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynP.data.subarray(0, dynP.n * 11));
       bindAttribs(Pp, dynP.b); gl.drawArrays(gl.POINTS, 0, dynP.n);
     }
+    glow(t);
     lastStats = stats;
     return stats;
+  }
+
+  /* -- glow: copy the finished (antialiased) frame, blur a quarter-size copy,
+     add it back. Cheap, and switched off if frames run slow. ------------------ */
+
+  var GLOW = null;
+  var POST_VS = "attribute vec2 aP; varying vec2 vUV; void main(){ vUV = aP * 0.5 + 0.5; gl_Position = vec4(aP, 0.0, 1.0); }";
+  var DOWN_FS = [
+    "precision mediump float; uniform sampler2D uT; uniform vec2 uPx; uniform float uThr; varying vec2 vUV;",
+    "void main(){",
+    "  vec3 c = texture2D(uT, vUV + uPx * vec2(-1.0, -1.0)).rgb + texture2D(uT, vUV + uPx * vec2(1.0, -1.0)).rgb",
+    "         + texture2D(uT, vUV + uPx * vec2(-1.0, 1.0)).rgb + texture2D(uT, vUV + uPx * vec2(1.0, 1.0)).rgb;",
+    "  gl_FragColor = vec4(max(c * 0.25 - uThr, 0.0) * 1.4, 1.0);",
+    "}"].join("\n");
+  var BLUR_FS = [
+    "precision mediump float; uniform sampler2D uT; uniform vec2 uDir; varying vec2 vUV;",
+    "void main(){",
+    "  vec3 c = texture2D(uT, vUV).rgb * 0.227;",
+    "  c += (texture2D(uT, vUV + uDir * 1.385).rgb + texture2D(uT, vUV - uDir * 1.385).rgb) * 0.316;",
+    "  c += (texture2D(uT, vUV + uDir * 3.231).rgb + texture2D(uT, vUV - uDir * 3.231).rgb) * 0.070;",
+    "  gl_FragColor = vec4(c, 1.0);",
+    "}"].join("\n");
+  var COMP_FS = [
+    "precision mediump float; uniform sampler2D uT; uniform float uK, uTime; varying vec2 vUV;",
+    "void main(){",
+    "  vec3 c = texture2D(uT, vUV).rgb * uK;",
+    "  float n = fract(sin(dot(gl_FragCoord.xy + uTime * 61.0, vec2(12.9898, 78.233))) * 43758.5453);",
+    "  gl_FragColor = vec4(c + (n - 0.5) * 0.012, 0.0);",
+    "}"].join("\n");
+
+  function texRT(w, h) {
+    var tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tx;
+  }
+  function initGlow() {
+    try {
+      GLOW = { down: program(POST_VS, DOWN_FS, ["aP"], ["uT", "uPx", "uThr"]),
+               blur: program(POST_VS, BLUR_FS, ["aP"], ["uT", "uDir"]),
+               comp: program(POST_VS, COMP_FS, ["aP"], ["uT", "uK", "uTime"]),
+               tri: gl.createBuffer(), w: 0, h: 0 };
+      gl.bindBuffer(gl.ARRAY_BUFFER, GLOW.tri);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    } catch (e) { GLOW = null; Q.glow = false; }
+  }
+  function sizeGlow() {
+    if (!GLOW || (GLOW.w === CW && GLOW.h === CH)) return;
+    ["scene", "a", "b"].forEach(function (k) { if (GLOW[k]) gl.deleteTexture(GLOW[k]); });
+    ["fa", "fb"].forEach(function (k) { if (GLOW[k]) gl.deleteFramebuffer(GLOW[k]); });
+    GLOW.w = CW; GLOW.h = CH; GLOW.qw = Math.max(1, Math.ceil(CW / 4)); GLOW.qh = Math.max(1, Math.ceil(CH / 4));
+    GLOW.scene = texRT(CW, CH); GLOW.a = texRT(GLOW.qw, GLOW.qh); GLOW.b = texRT(GLOW.qw, GLOW.qh);
+    [["fa", "a"], ["fb", "b"]].forEach(function (k) {
+      var fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, GLOW[k[1]], 0);
+      GLOW[k[0]] = fb;
+    });
+    var ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!ok) Q.glow = false;
+  }
+  function pass(prog, fb, w, h, tex) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h);
+    gl.useProgram(prog.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, GLOW.tri); gl.enableVertexAttribArray(prog.a.aP); gl.vertexAttribPointer(prog.a.aP, 2, gl.FLOAT, false, 8, 0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(prog.u.uT, 0);
+  }
+  function glow(t) {
+    if (!Q.glow || !GLOW) return;
+    sizeGlow();
+    if (!Q.glow) return;
+    // the finished frame, antialiasing included
+    gl.bindTexture(gl.TEXTURE_2D, GLOW.scene);
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, CW, CH);
+    gl.disable(gl.BLEND);
+    pass(GLOW.down, GLOW.fa, GLOW.qw, GLOW.qh, GLOW.scene);
+    gl.uniform2f(GLOW.down.u.uPx, 1.5 / CW, 1.5 / CH); gl.uniform1f(GLOW.down.u.uThr, .06);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    for (var it = 0; it < 2; it++) {
+      pass(GLOW.blur, GLOW.fb, GLOW.qw, GLOW.qh, GLOW.a);
+      gl.uniform2f(GLOW.blur.u.uDir, (1 + it) / GLOW.qw, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      pass(GLOW.blur, GLOW.fa, GLOW.qw, GLOW.qh, GLOW.b);
+      gl.uniform2f(GLOW.blur.u.uDir, 0, (1 + it) / GLOW.qh); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    // add the glow back over the frame; stronger at the strike
+    var k = 1.05 + (W.firstHit && t > W.firstHit ? .9 * Math.exp(-(t - W.firstHit) * 2.5) : 0);
+    pass(GLOW.comp, null, CW, CH, GLOW.a);
+    gl.uniform1f(GLOW.comp.u.uK, k); gl.uniform1f(GLOW.comp.u.uTime, t);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function freeGlow() {
+    if (!GLOW) return;
+    ["scene", "a", "b"].forEach(function (k) { if (GLOW[k]) gl.deleteTexture(GLOW[k]); });
+    ["fa", "fb"].forEach(function (k) { if (GLOW[k]) gl.deleteFramebuffer(GLOW[k]); });
+    if (GLOW.tri) gl.deleteBuffer(GLOW.tri);
+    ["down", "blur", "comp"].forEach(function (k) { if (GLOW[k]) gl.deleteProgram(GLOW[k].p); });
+    GLOW = null;
   }
 
   function project(p) {
@@ -806,17 +1008,19 @@
 
   var SUBS = [
     [.35, 2.45, "Every website starts with a DNS lookup: your device asks where a name lives."],
-    [2.95, 5.25, "Attackers register look-alike and throwaway domain names to steal passwords and spread malware."],
     [S.assemble + .2, S.shield + .3, "Before the threat reaches you, we stand in its way."],
     [S.shield + .2, S.shield + 1.05, "Now every request must pass the shield before it gets an answer."]
   ];
   var subNow = "";
   function words(t, st) {
-    el.alert.classList.toggle("on", t > S.invade + .35 && t < S.guard - .1);
+    el.alert.classList.toggle("on", t > S.invade + 1.1 && t < S.guard - .1);
     el.corrupt.textContent = st.corrupted;
     el.chapter.classList.toggle("on", t > S.guard + .1 && t < ENTER[0] + 1.3);
     for (var i = 0; i < 3; i++) {
       el.roles[i].classList.toggle("on", t > ENTER[i] + .35 && t < ENTER[i] + 1.3);
+    }
+    {
+      el.villainCard.classList.toggle("on", t > S.invade + .25 && t < S.guard - .15);
     }
     el.meter.classList.toggle("on", t > S.shield + .4 && t < S.reveal + .3);
 
@@ -934,7 +1138,7 @@
 
   /* -- sound: composed in code, scheduled on the audio clock --------------------------- */
 
-  var AC = null, master = null, soundOn = false, soundFrom = 0;
+  var AC = null, master = null, soundOn = false;
   function audioInit() {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     var comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
@@ -992,6 +1196,15 @@
     // invasion: an alarm, a riser, digital glitches
     [2.9, 3.5, 4.1].forEach(function (s) { if (ahead(s)) { tone("triangle", 622, 622, at(s), .01, .18, .045); tone("triangle", 466, 466, at(s + .2), .01, .18, .04); } });
     if (ahead(3.0)) noise(at(3.0), 2.3, "bandpass", 200, 4200, 2, .13, 2.1);
+    // the Impostor: a low, distorted presence; the signal thrown; its fall
+    if (ahead(2.35)) {
+      var vg = AC.createGain(), vl = AC.createBiquadFilter(); vl.type = "lowpass"; vl.frequency.value = 420; vl.Q.value = 6;
+      vg.gain.setValueAtTime(0.0001, at(2.35)); vg.gain.exponentialRampToValueAtTime(.12, at(2.9)); vg.gain.exponentialRampToValueAtTime(0.0001, at(4.6));
+      [58, 61.5].forEach(function (f) { var o = AC.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.connect(vl); o.start(at(2.35)); o.stop(at(4.7)); });
+      vl.connect(vg); vg.connect(master); vg.connect(AC.rev);
+    }
+    if (ahead(S.invade + .35)) noise(at(S.invade + .35), .75, "bandpass", 3200, 300, 1.4, .14, .05, true);
+    if (W.firstHit && ahead(W.firstHit + .45)) { noise(at(W.firstHit + .45), 1.6, "highpass", 5000, 600, .8, .09, .2, true); tone("sine", 210, 38, at(W.firstHit + .45), .05, 1.5, .12); }
     var GR = rng(9);
     for (var gi = 0; gi < 14; gi++) { var gs = 2.8 + GR() * 2.5; if (ahead(gs)) tone("square", 900 + GR() * 2400, 600 + GR() * 900, at(gs), .005, .05, .018); }
     // entrances: swell, impact, shimmer
@@ -1051,7 +1264,7 @@
 
   /* -- the clock and the loop ----------------------------------------------------------- */
 
-  var playing = false, still = false, startAt = 0, from = 0, raf = 0, lastDraw = 0, slow = 0, frames = 0, leaving = false, ended = false;
+  var still = false, startAt = 0, from = 0, raf = 0, lastDraw = 0, slow = 0, frames = 0, leaving = false, ended = false;
   var fromR = 0;
   function clock() { return still ? from : warp(fromR + (performance.now() - startAt) / 1000); }
 
@@ -1061,7 +1274,7 @@
     var dt = now - lastDraw; lastDraw = now;
     // adapt once: if frames are slow, halve the frame rate and resolution
     if (frames++ > 20 && frames < 80 && dt > 26) slow++;
-    if (slow > 25 && Q.fps === 60) { Q.fps = 30; Q.dpr = 1; resize(); }
+    if (slow > 25 && Q.fps === 60) { Q.fps = 30; Q.dpr = 1; Q.glow = false; resize(); }
     var t = clock();
     var st = draw(t);
     words(t, st);
@@ -1072,11 +1285,26 @@
   function finish() {
     cancelAnimationFrame(raf); raf = 0; ended = true;
     fctx.clearRect(0, 0, el.fx.width, el.fx.height);
-    el.end.classList.add("on");
-    try { el.cta.focus({ preventScroll: true }); } catch (e) { el.cta.focus(); }
+    function toGuardians() {
+      intro.classList.add("pi-final");
+      tableau();
+      el.end.classList.add("on");
+      try { el.cta.focus({ preventScroll: true }); } catch (e) { el.cta.focus(); }
+    }
+    if (still || LIFT_AT >= 0 || !el.gl.animate) { toGuardians(); return; }
+    // the city fades; the three return, standing, with the way in beneath them
+    el.end.classList.remove("on");
+    el.gl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease-in", fill: "forwards" }).onfinish = function () {
+      if (leaving || !ended) return;
+      toGuardians();
+      el.gl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: "ease-out", fill: "forwards" });
+    };
   }
 
   function play(t0) {
+    OVR = null; cancelAnimationFrame(raf); raf = 0;
+    intro.classList.remove("pi-final");
+    el.gl.getAnimations && el.gl.getAnimations().forEach(function (a) { a.cancel(); });
     intro.setAttribute("data-stage", "play");
     from = t0; fromR = unwarp(t0); startAt = performance.now(); ended = false; subNow = ""; lastDraw = 0;
     el.end.classList.remove("on");
@@ -1086,13 +1314,37 @@
   }
 
   function onVisibility() {
-    if (still || ended || leaving || intro.getAttribute("data-stage") !== "play") return;
+    if (still || ended || leaving) return;
+    if (intro.getAttribute("data-stage") !== "play") return;
     if (document.hidden) { from = clock(); cancelAnimationFrame(raf); raf = 0; if (AC) AC.suspend(); }
     else { fromR = unwarp(from); startAt = performance.now(); if (AC) AC.resume(); if (!raf) raf = requestAnimationFrame(frame); }
   }
 
   /* -- gate ------------------------------------------------------------------------------- */
 
+  // The gateway: a live tableau at 30 fps. A slow drift keeps it alive; the
+  // camera frames the three on their platform from the front.
+  var tab0 = 0;
+  function gateCam(T) {
+    var a = Math.sin(T * .11) * .12, R = CW < CH ? 62 : 47;
+    return { p: [Math.sin(a) * R, 15.5 + Math.sin(T * .17) * .6, Math.cos(a) * R - 1], c: [0, 1.4, -1.5] };
+  }
+  function gateFrame(now) {
+    raf = requestAnimationFrame(gateFrame);
+    if (now - lastDraw < 1000 / 30 - 2) return;
+    lastDraw = now;
+    OVR.time = 40 + (now - tab0) / 1000;
+    draw(TAB_T);
+  }
+  // The final screen: the three on their platform, live at 30 fps.
+  function tableau() {
+    OVR = { time: 40, cam: gateCam };
+    tab0 = performance.now(); lastDraw = 0;
+    if (still || LIFT_AT >= 0) { draw(TAB_T); return; }
+    if (!raf) raf = requestAnimationFrame(gateFrame);
+  }
+
+  // The opening screen: choose sound, or it starts on its own.
   var gateT = 0;
   function gate() {
     var left = 5;
@@ -1119,6 +1371,8 @@
         [BUF.grid, BUF.arcs, BUF.plat, BUF.dome, BUF.pts].forEach(function (b) { if (b) gl.deleteBuffer(b.b); });
         if (dynL) gl.deleteBuffer(dynL.b); if (dynP) gl.deleteBuffer(dynP.b);
         (BUF.guard || []).forEach(function (b) { gl.deleteBuffer(b.b); });
+        if (BUF.villain) gl.deleteBuffer(BUF.villain.b);
+        freeGlow();
         ["line", "pt"].forEach(function (k) { if (P[k]) gl.deleteProgram(P[k].p); });
         var lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
       } catch (e) {}
@@ -1153,14 +1407,65 @@
     for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
     if (AC && master) master.gain.setTargetAtTime(0, AC.currentTime, .25);
     root.classList.add("intro-revealing");
-    if (reduced) { requestAnimationFrame(function () { requestAnimationFrame(teardown); }); return; }
-    intro.classList.add("leaving");
+    if (reduced || !intro.animate) { requestAnimationFrame(function () { requestAnimationFrame(teardown); }); return; }
+    // freeze the picture: the curtain carries its last frame, the GPU rests
+    cancelAnimationFrame(raf); raf = 0;
+    intro.classList.add("lifting");
+    var D = 1500, EASE = "cubic-bezier(.62, 0, .22, 1)";
+    var lift = intro.animate([
+      { transform: "perspective(1600px) translateY(0) rotateX(0deg) scale(1)", offset: 0 },
+      { transform: "perspective(1600px) translateY(1.4%) rotateX(0deg) scale(.992)", offset: .14 },
+      { transform: "perspective(1600px) translateY(-108%) rotateX(9deg) scale(.95)", offset: 1 }
+    ], { duration: D, easing: EASE, fill: "forwards" });
+    var sweep = intro.querySelector(".pi-sweep");
+    if (sweep && sweep.animate) {
+      sweep.animate([{ left: "-45%", opacity: 0 }, { left: "-20%", opacity: 1, offset: .2 }, { left: "110%", opacity: 0 }],
+                    { duration: D * .7, delay: D * .12, easing: "ease-in-out", fill: "forwards" });
+    }
+    trail(D);
     var done = false;
     function fin() { if (!done) { done = true; teardown(); } }
-    intro.addEventListener("transitionend", function (e) {
-      if (e.target === intro && e.propertyName === "transform") fin();
-    });
-    setTimeout(fin, 1400);                     // never left stuck mid-fade
+    if (LIFT_AT >= 0) {                        // ?lift=<ms>: hold the lift at one moment, for review
+      lift.pause(); lift.currentTime = LIFT_AT;
+      intro.getAnimations({ subtree: true }).forEach(function (a) { a.pause(); a.currentTime = Math.max(0, LIFT_AT - D * .12); });
+      return;
+    }
+    lift.onfinish = fin;
+    setTimeout(fin, D + 600);                  // never left stuck mid-lift
+  }
+
+  // Blue particles shed from the curtain's lower edge as it rises. A small 2D
+  // canvas over the page, removed as soon as the last particle has faded.
+  function trail(D) {
+    try {
+      var cv = document.createElement("canvas"), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var W2 = window.innerWidth, H2 = window.innerHeight;
+      cv.width = Math.round(W2 * dpr); cv.height = Math.round(H2 * dpr);
+      cv.setAttribute("aria-hidden", "true");
+      cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:2147483001;pointer-events:none";
+      document.body.appendChild(cv);
+      var cx = cv.getContext("2d"), parts = [], t0 = performance.now(), last = t0, PR = rng(3);
+      cx.scale(dpr, dpr); cx.globalCompositeOperation = "lighter";
+      (function step(now) {
+        var dt = Math.min(.05, (now - last) / 1000); last = now;
+        var age = now - t0, edge = H2;
+        try { edge = intro.isConnected ? intro.getBoundingClientRect().bottom : -10; } catch (e) {}
+        if (age < D * .95 && edge > -5 && edge < H2 + 5) {
+          for (var k = 0; k < 26; k++) parts.push({ x: PR() * W2, y: edge + (PR() - .5) * 6, vx: (PR() - .5) * 40, vy: 30 + PR() * 120, l: 0, L: .5 + PR() * .7, r: .6 + PR() * 1.6, w: PR() < .25 });
+        }
+        cx.clearRect(0, 0, W2, H2);
+        for (var i = parts.length - 1; i >= 0; i--) {
+          var q = parts[i]; q.l += dt;
+          if (q.l > q.L) { parts.splice(i, 1); continue; }
+          q.x += q.vx * dt; q.y += q.vy * dt; q.vy *= .97;
+          var f = 1 - q.l / q.L;
+          cx.fillStyle = q.w ? "rgba(225,248,255," + (.9 * f) + ")" : "rgba(110,200,255," + (.75 * f) + ")";
+          cx.beginPath(); cx.arc(q.x, q.y, q.r * (0.6 + .4 * f), 0, 6.2832); cx.fill();
+        }
+        if (age < D + 1400 && (parts.length || age < D)) requestAnimationFrame(step);
+        else if (cv.parentNode) cv.parentNode.removeChild(cv);
+      })(t0);
+    } catch (e) { /* no trail; the lift still runs */ }
   }
 
   function skipToEnd() {
@@ -1186,6 +1491,7 @@
     resizeT = setTimeout(function () {
       if (!gl) return;
       resize();
+      if (OVR) { draw(TAB_T); return; }
       if (ended || still) { var t = ended ? 17.6 : from; var st = draw(t); words(t, st); if (still) drawLogo(t); }
     }, 120);
   }
@@ -1232,7 +1538,18 @@
 
     if (reduced) { endCardOnly(); return; }
     var at = /[?&]intro=(\d+)/.exec(location.search);
-    still = !!at && /[?&]still(?:&|$)/.test(location.search);
+    still = /[?&]still(?:&|$)/.test(location.search);
+
+    // If the graphics driver drops the context mid-play, never leave a blank
+    // picture: go straight to the title card and its way in.
+    el.gl.addEventListener("webglcontextlost", function (e) {
+      e.preventDefault();
+      if (leaving) return;
+      cancelAnimationFrame(raf); raf = 0; gl = null;
+      if (AC) { try { AC.close(); } catch (err) {} AC = null; }
+      fctx.clearRect(0, 0, el.fx.width, el.fx.height);
+      endCardOnly();
+    });
 
     function go() {
       try {
@@ -1244,6 +1561,8 @@
       }
       if (at) { play(Math.min(+at[1] / 1000, 17.6)); if (+at[1] / 1000 >= 17.6) skipToEnd(); }
       else gate();
+      // ?intro=17600&lift=<ms>: hold the final curtain at one moment, for review
+      if (LIFT_AT >= 0 && ended) close();
     }
     go();
   } catch (err) {

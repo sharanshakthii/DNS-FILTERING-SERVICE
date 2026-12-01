@@ -1190,13 +1190,21 @@ keeps its 4 detections and loses its one false positive (`google.com.ph`).
 ### Sign-in intro
 
 `/login` opens with **The Digital Guardians**, a ~16-second 3D intro that
-explains DNS filtering as a short story, then slides up like a curtain to
-reveal the unchanged sign-in form:
+explains DNS filtering as a short story (choose **Play with sound** or it
+starts silently after 5 s). It ends on the three guardians standing on
+their platform, with the title and **Enter the secure network** beneath
+them. Pressing it lifts that whole screen like a holographic curtain (a
+short dip, then a 1.5 s rise with a slight tilt, a lit lower edge shedding
+blue particles and a light sweep), revealing the unchanged sign-in page,
+which never moves. The story:
 
 1. **Awakening.** One particle, labelled as a DNS query, becomes a network
    city: "Every website starts with a DNS lookup."
-2. **Invasion.** A red signal corrupts links; tags name the attacking
-   look-alike and throwaway domains.
+2. **Invasion.** The adversary, **the Impostor** (a crimson cloaked figure
+   with a broken-chain emblem), forms outside the city and hurls a red
+   signal that corrupts links; tags name the attacking look-alike and
+   throwaway domains, and its card explains phishing, typosquatting, DGA
+   names and command-and-control.
 3. **Guardians.** Three original characters (cloaked sentinels drawn in
    code, no photographs) arrive in turn: Network (the DNS proxy on
    udp/5353), Intelligence (`ti · nrd · typosquat · dga · beaconing ·
@@ -1205,8 +1213,9 @@ reveal the unchanged sign-in form:
 5. **Shield.** A dome rises and checks every request. The first strike plays
    in slow motion with a decision card that works the engine's weighted
    mean: threat feed 1.00 ×1.0, domain age 0.90 ×0.4, look-alike 0.95 ×0.5,
-   DGA 0.20 ×0.5, beaconing not counted → 0.81 ≥ 0.80 → BLOCK. A resolver
-   log, counters and the console's Query → Enforcement rail run alongside.
+   DGA 0.20 ×0.5, beaconing not counted → 0.81 ≥ 0.80 → BLOCK. The
+   Impostor recoils and dissolves into embers. A resolver log, counters and
+   the console's Query → Enforcement rail run alongside.
 6. **Reveal.** Particles assemble into the console's logo, with the six
    checks and one plain sentence describing the product.
 
@@ -1216,13 +1225,16 @@ title card, read from the public `/health` endpoint; it reports the API and
 its database, never the DNS proxy, and is omitted if the request fails.
 
 It is rendered by a small hand-written WebGL renderer (lines and points, no
-library, no images) with a WebAudio soundtrack synthesised in code, which
-stays off until the visitor chooses **Play with sound**. To stay light on
-integrated graphics it caps resolution and frame rate (halving both if
-frames run slow), pauses in a hidden tab, stops drawing once the title is
-up, and releases the GL context on exit. Every frame is a pure function of
+library, no images) with a quarter-resolution glow pass, and a WebAudio
+soundtrack synthesised in code, which stays off until the visitor chooses
+**Play with sound**. To stay light on integrated graphics it caps
+resolution and frame rate (dropping the glow and halving both if frames run
+slow), pauses in a hidden tab, stops drawing once the title is up, and
+releases the GL context on exit. If the browser loses the WebGL context
+mid-play, it goes straight to the title card. Every frame is a pure function of
 time: `?intro=<ms>` starts at a moment and `?intro=<ms>&still` holds it,
-for screenshots.
+for screenshots. `?intro=17600&still` holds the final guardians screen, and `?intro=17600&still&lift=<ms>`
+holds the curtain lift at that moment.
 
 The sources are in `dashboard/intro/` (`head.html`, `intro.html`,
 `intro.css`, `intro.js`). Because the API serves only its two HTML routes,

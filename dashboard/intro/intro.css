@@ -22,12 +22,25 @@ html.intro-lock, html.intro-lock body { overflow: hidden; }
   display: block; position: fixed; inset: 0; z-index: 2147483000; overflow: hidden;
   background: radial-gradient(120% 90% at 50% 40%, #071022, var(--night) 70%);
   color: var(--ink); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
-  transition: transform 950ms cubic-bezier(.76, 0, .24, 1);
+  transform-origin: 50% 100%;
   outline: none;
 }
-/* leaving: the whole intro slides up like a curtain; sign-in rises beneath */
-#prj-intro.leaving { transform: translateY(-100%); pointer-events: none; }
-#prj-intro.leaving .pi-end, #prj-intro.leaving .pi-bar { opacity: 0; transition: opacity 320ms ease; }
+/* lifting: the whole intro rises like a holographic curtain (driven by the
+   script); its words fade first so the picture leads the move */
+#prj-intro.lifting { pointer-events: none; will-change: transform; }
+#prj-intro.lifting .pi-gate, #prj-intro.lifting .pi-end, #prj-intro.lifting .pi-bar,
+#prj-intro.lifting .pi-fine { opacity: 0; transition: opacity 260ms ease; }
+#prj-intro .pi-edge {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 10; pointer-events: none; opacity: 0;
+  background: linear-gradient(to top, rgba(127, 227, 242, .9) 0, rgba(127, 227, 242, .35) 2px, rgba(77, 155, 255, .12) 30px, transparent 120px);
+  box-shadow: 0 2px 24px 2px rgba(127, 227, 242, .55);
+}
+#prj-intro.lifting .pi-edge { opacity: 1; transition: opacity 200ms ease; }
+#prj-intro .pi-sweep {
+  position: absolute; top: -20%; bottom: -20%; width: 38%; left: -45%; z-index: 10; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent 0, rgba(180, 236, 255, .0) 30%, rgba(200, 242, 255, .22) 50%, rgba(180, 236, 255, 0) 70%, transparent 100%);
+  transform: skewX(-12deg);
+}
 #prj-intro *, #prj-intro *::before, #prj-intro *::after { box-sizing: border-box; }
 #prj-intro p, #prj-intro h1 { margin: 0; }
 #prj-intro button { font: inherit; color: inherit; cursor: pointer; }
@@ -35,6 +48,11 @@ html.intro-lock, html.intro-lock body { overflow: hidden; }
 
 #prj-intro .pi-gl, #prj-intro .pi-fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #prj-intro .pi-fx { pointer-events: none; z-index: 2; }
+/* lens vignette over the picture */
+#prj-intro .pi-vig {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(125% 95% at 50% 46%, transparent 55%, rgba(1, 3, 8, .55) 100%);
+}
 
 /* -- bar ----------------------------------------------------------------- */
 #prj-intro .pi-bar {
@@ -72,6 +90,23 @@ html.intro-lock, html.intro-lock body { overflow: hidden; }
 #prj-intro .pi-play svg { width: 16px; height: 16px; fill: currentColor; }
 #prj-intro .pi-gate-n { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
 
+/* -- the final screen: the three guardians on their platform, the words
+   beneath them; the whole screen lifts as a curtain on "Enter" ---------- */
+#prj-intro .pi-arrow { display: none; width: 20px; height: 20px; fill: none; stroke: var(--cyan); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#prj-intro.pi-final .pi-arrow { display: block; order: 9; animation: pi-bob 1.8s ease-in-out 1s infinite; }
+#prj-intro.pi-final .pi-actions { order: 8; }
+#prj-intro.pi-final .pi-live { order: 10; }
+@keyframes pi-bob { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(6px); opacity: .4; } }
+#prj-intro.pi-final .pi-end {
+  justify-content: flex-end; gap: 9px; padding: 140px var(--gut) clamp(34px, 5.5vh, 60px);
+  background: linear-gradient(to top, rgba(2, 5, 12, .88), rgba(2, 5, 12, .55) 55%, transparent);
+}
+#prj-intro.pi-final .pi-logo, #prj-intro.pi-final .pi-credit { display: none; }
+#prj-intro.pi-final h1 { font-size: clamp(26px, 3.8vw, 50px); }
+#prj-intro.pi-final .pi-tag { font-size: clamp(15px, 1.5vw, 19px); }
+#prj-intro.pi-final .pi-what { font-size: 13px; max-width: 700px; }
+#prj-intro.pi-final .pi-actions { margin-top: 4px; }
+
 /* -- story words ---------------------------------------------------------- */
 #prj-intro .pi-alert, #prj-intro .pi-chapter, #prj-intro .pi-meter, #prj-intro .pi-sub, #prj-intro .pi-role {
   opacity: 0; transition: opacity .6s ease, transform .8s var(--out);
@@ -98,13 +133,17 @@ html.intro-lock, html.intro-lock body { overflow: hidden; }
 #prj-intro .pi-role {
   position: absolute; left: var(--gut); bottom: 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
   padding-left: 16px; border-left: 2px solid var(--cyan); transform: translateX(-10px);
+  max-width: calc(100% - 2 * var(--gut));
 }
 #prj-intro .pi-role.on { transform: none; }
 #prj-intro .pi-role em {
   font: 400 12px/1.3 "Cascadia Mono", "Cascadia Code", ui-monospace, Consolas, monospace; font-style: normal;
   color: var(--ink-2); letter-spacing: 0; text-shadow: 0 1px 6px #000;
 }
-/* each guardian's own colour */
+/* each guardian's own colour; the Impostor in threat red */
+#prj-intro .pi-role.pi-villain { border-left-color: #ff4d4d; }
+#prj-intro .pi-role.pi-villain b { color: #ffd0cc; }
+#prj-intro .pi-role.pi-villain span { color: #ffab9f; white-space: normal; max-width: 520px; }
 #prj-intro .pi-role:nth-child(2) { border-left-color: #b8adff; }
 #prj-intro .pi-role:nth-child(2) span { color: #c9c0ff; }
 #prj-intro .pi-role:nth-child(3) { border-left-color: #ffcc75; }
@@ -146,18 +185,18 @@ html.intro-lock, html.intro-lock body { overflow: hidden; }
 
 /* the decision card */
 #prj-intro .pi-card {
-  position: absolute; left: var(--gut); top: 50%; z-index: 5; width: min(490px, 42vw);
-  transform: translate(-8px, -50%); padding: 14px 16px; border-radius: 6px;
+  position: absolute; right: var(--gut); top: 226px; z-index: 5; width: min(460px, 46vw);
+  transform: translateX(8px); padding: 14px 16px; border-radius: 6px;
   background: rgba(4, 10, 22, .8); border: 1px solid rgba(255, 77, 77, .35);
   font: 400 12px/1.35 "Cascadia Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
   opacity: 0; transition: opacity .5s ease, transform .7s var(--out);
 }
-#prj-intro .pi-card.on { transform: translate(0, -50%); }
+#prj-intro .pi-card.on { transform: none; }
 #prj-intro .pi-card-h { color: var(--ink-3); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
 #prj-intro .pi-card-h b { display: block; margin-top: 4px; font-size: 13px; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
 #prj-intro .pi-card ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(111, 132, 163, .25); }
 #prj-intro .pi-card li {
-  display: grid; grid-template-columns: 90px minmax(0, 1fr) 38px 88px; gap: 8px; align-items: baseline;
+  display: grid; grid-template-columns: 84px minmax(0, 1fr) 36px 80px; gap: 7px; align-items: baseline;
   padding: 6px 0; border-bottom: 1px solid rgba(111, 132, 163, .18);
   opacity: 0; transform: translateX(-4px); transition: opacity .3s ease, transform .4s var(--out);
 }
