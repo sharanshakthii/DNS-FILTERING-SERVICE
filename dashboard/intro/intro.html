@@ -1,386 +1,90 @@
-<div id="prj-intro" role="dialog" aria-modal="true" aria-labelledby="pi-caption-title">
-  <div class="field" aria-hidden="true"></div>
+<div id="prj-intro" role="dialog" aria-modal="true" aria-labelledby="pi-title" data-stage="gate" tabindex="-1">
 
-  <!-- header ---------------------------------------------------------------->
-  <header class="bar">
-    <div class="brand">
-      <svg viewBox="0 0 40 42" aria-hidden="true" focusable="false">
-        <defs><linearGradient id="pi-brand-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>
-        <path d="M20 3 L35 9 V20 C35 29 28.5 35.5 20 39 C11.5 35.5 5 29 5 20 V9 Z" fill="rgba(34,211,238,.12)" stroke="url(#pi-brand-grad)" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M14.5 21 L18.5 25 L26 16.5" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div><b>DNS FILTERING SERVICE</b><span>PRJ112</span></div>
+  <!-- The world: one WebGL canvas (the city, the guardians, the shield)
+       and one 2D canvas for the particle logo. Both are freed when the
+       intro ends. -->
+  <canvas class="pi-gl" aria-hidden="true"></canvas>
+  <canvas class="pi-fx" aria-hidden="true"></canvas>
+
+  <!-- A short, honest heads-up so reviewers can choose sound. -->
+  <div class="pi-gate">
+    <p class="pi-gate-k">PRJ112 presents</p>
+    <p class="pi-gate-t">The Digital Guardians</p>
+    <div class="pi-gate-a">
+      <button type="button" class="pi-play" data-play="sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        <span>Play with sound</span>
+      </button>
+      <button type="button" class="pi-link" data-play="silent">Play silently</button>
     </div>
-    <div class="chapter" aria-hidden="true">From a simple request to a safer internet</div>
-    <button type="button" class="skip" data-close>Skip intro</button>
-  </header>
-
-  <!-- stage ------------------------------------------------------------------>
-  <div class="stage">
-
-    <!-- Scene heading, storyboard style: numbered badge, title and one line. -->
-    <div class="caption" aria-live="polite">
-      <span class="num">1</span>
-      <div><h2 id="pi-caption-title" class="t">A Request Begins</h2><p class="x"></p></div>
-    </div>
-
-    <!-- Server-room skyline behind scenes 1-5 (static). -->
-    <svg class="backdrop" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="pi-rack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2350"/><stop offset="1" stop-color="#050d22"/></linearGradient>
-        <linearGradient id="pi-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e5bd6" stop-opacity=".35"/><stop offset="1" stop-color="#1e5bd6" stop-opacity="0"/></linearGradient>
-      </defs>
-      <g fill="url(#pi-rack)" stroke="rgba(96,165,250,.18)">
-        <rect x="20" y="90" width="70" height="170"/><rect x="96" y="120" width="60" height="140"/><rect x="164" y="70" width="80" height="190"/>
-        <rect x="252" y="130" width="54" height="130"/><rect x="1300" y="110" width="66" height="150"/><rect x="1372" y="70" width="84" height="190"/>
-        <rect x="1462" y="125" width="56" height="135"/><rect x="1524" y="95" width="70" height="165"/>
-      </g>
-      <g class="leds" fill="#38bdf8">
-        <rect x="32" y="110" width="30" height="3"/><rect x="32" y="130" width="18" height="3"/><rect x="32" y="150" width="40" height="3"/>
-        <rect x="176" y="92" width="44" height="3"/><rect x="176" y="112" width="22" height="3"/><rect x="176" y="132" width="50" height="3"/>
-        <rect x="1386" y="92" width="48" height="3"/><rect x="1386" y="112" width="24" height="3"/><rect x="1386" y="132" width="56" height="3"/>
-        <rect x="1536" y="116" width="36" height="3"/><rect x="1536" y="136" width="20" height="3"/>
-      </g>
-      <rect x="0" y="230" width="1600" height="30" fill="url(#pi-floor)"/>
-      <path d="M0 230 H1600" stroke="rgba(56,189,248,.35)"/>
-    </svg>
-
-    <!-- 1 · A request begins -->
-    <section class="sc" id="s1" data-dur="8" data-title="A Request Begins"
-             data-text="You open a website. It starts with a DNS request."
-             data-hint="Click a website" data-hint-text="A DNS request is created and sent." data-icon="mouse">
-      <div class="art">
-        <div class="boy pop" style="--d:.1s">
-          <img class="char float" src="{{asset:char-laptop-solo}}" width="515" height="490"
-               alt="The DNS team member opening a website on a laptop">
-        </div>
-        <span class="ripple" aria-hidden="true"></span>
-        <div class="urlbar up" style="--d:.3s" aria-label="Address bar: www.example.com">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <span class="typed">www.example.com</span><span class="caret"></span>
-          <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>
-        </div>
-        <button type="button" class="tile t-globe pop" style="--d:.6s" data-replay aria-label="Open www.example.com again">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
-        </button>
-        <div class="tile t-video pop" style="--d:.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 8v8l7-4z"/></svg></div>
-        <div class="tile t-code pop" style="--d:.84s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></svg></div>
-        <svg class="bolts" viewBox="0 0 140 90" aria-hidden="true">
-          <path d="M40 0 L34 22 L44 30 L30 58"/><path d="M70 0 L74 26 L62 40 L70 70"/><path d="M100 0 L96 18 L108 34 L98 52"/>
-        </svg>
-        <svg class="launch" viewBox="0 0 1280 600" aria-hidden="true">
-          <path class="trail" d="M598 478 C660 478 700 470 770 462"/>
-          <path class="trail t2" d="M598 498 C670 500 720 492 770 484"/>
-        </svg>
-        <div class="reqpill" aria-hidden="true">
-          <span class="chev"><i></i><i></i><i></i></span>
-          <svg viewBox="0 0 24 24"><path d="M12 2.5 L20 6 V12 C20 17 16.5 20.2 12 21.5 C7.5 20.2 4 17 4 12 V6 Z"/></svg>DNS Request
-        </div>
-      </div>
-    </section>
-
-    <!-- 2 · The network awakens -->
-    <section class="sc" id="s2" data-dur="9" data-title="The Network Awakens"
-             data-text="Your request travels across the internet."
-             data-hint="Watch the journey" data-hint-text="Your DNS request travels through our security layer." data-icon="hand">
-      <div class="art">
-        <span class="atmo pop" style="--d:.05s" aria-hidden="true"></span>
-        <canvas class="globe pop" style="--d:.1s" width="640" height="640" role="img"
-                aria-label="A rotating globe with network links lighting up"></canvas>
-        <button type="button" class="globe-hit" data-replay aria-label="Replay the journey"></button>
-        <svg class="net2" viewBox="0 0 1280 600" aria-hidden="true">
-          <defs>
-            <linearGradient id="pi-chev" x1="0" x2="1"><stop offset="0" stop-color="#f59e0b" stop-opacity="0"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
-          </defs>
-          <path id="pi-route-a" class="route" d="M200 330 C330 250 480 250 640 262"/>
-          <path class="route" d="M640 262 C800 250 950 260 1092 330"/>
-          <path class="route-go" d="M640 262 C800 250 950 260 1092 330"/>
-          <path class="tether" d="M640 116 V196"/>
-          <g class="pkt2" opacity="0">
-            <g class="chevs"><path d="M-150 -16 l14 16 -14 16 h-14 l14 -16 -14 -16z"/><path d="M-122 -16 l14 16 -14 16 h-14 l14 -16 -14 -16z"/><path d="M-94 -16 l14 16 -14 16 h-14 l14 -16 -14 -16z"/></g>
-            <rect x="-74" y="-22" width="148" height="44" rx="8" fill="#0a2a66" stroke="#38bdf8" stroke-width="2"/>
-            <text x="0" y="7" text-anchor="middle" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#e0f2ff">DNS Request</text>
-            <animateMotion id="pi-pkt-motion" dur="2.4s" begin="indefinite" fill="freeze" calcMode="spline"
-                           keyPoints="0;1" keyTimes="0;1" keySplines=".55 0 .35 1" rotate="0"><mpath href="#pi-route-a"/></animateMotion>
-          </g>
-        </svg>
-        <div class="emblem pop" style="--d:.45s" aria-hidden="true">
-          <svg viewBox="0 0 48 52"><path d="M24 3 L43 10 V25 C43 37 35 45 24 49 C13 45 5 37 5 25 V10 Z"/><path class="star" d="M24 16 l3 7 7 .6 -5.4 4.6 1.7 7 -6.3-3.8 -6.3 3.8 1.7-7 -5.4-4.6 7-.6z"/></svg>
-        </div>
-        <div class="lbl l-svc up" style="--d:.5s">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 L20 6 V12 C20 17 16.5 20.2 12 21.5 C7.5 20.2 4 17 4 12 V6 Z"/></svg>
-          <span>DNS Filtering<br>Service <small>(PRJ112)</small></span>
-        </div>
-        <div class="lbl l-dev up" style="--d:.65s">Your Device</div>
-        <div class="lbl l-dst up" style="--d:.8s">Destination<br>Website</div>
-        <div class="rack r-dev pop" style="--d:.7s" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="rack r-dst pop" style="--d:.85s" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <svg class="cloud pop" style="--d:.95s" viewBox="0 0 64 40" aria-hidden="true"><path d="M18 36 H50 a10 10 0 0 0 0-20 a14 14 0 0 0-27-3 a11 11 0 0 0-5 23z"/></svg>
-      </div>
-    </section>
-
-    <!-- 3 · Threat intelligence -->
-    <section class="sc" id="s3" data-dur="9" data-title="Threat Intelligence"
-             data-text="We check against known malicious domains."
-             data-hint="Tap to inspect" data-hint-text="See how threat intelligence blocks known threats." data-icon="search">
-      <div class="art">
-        <svg class="beams3" viewBox="0 0 1280 600" aria-hidden="true">
-          <path id="pi-b1" class="beam red" d="M420 132 C500 132 520 250 572 290"/>
-          <path id="pi-b2" class="beam red" d="M420 222 C490 222 520 270 572 296"/>
-          <path id="pi-b3" class="beam red" d="M420 312 C490 312 520 312 572 304"/>
-          <path id="pi-b4" class="beam violet" d="M420 402 C500 402 520 340 572 312"/>
-          <path class="beam green" d="M810 300 L905 300"/>
-          <path class="beam green" d="M1210 300 L1272 300"/>
-          <path class="arrow" d="M1262 290 l12 10 -12 10"/>
-        </svg>
-        <span class="pulse p1" aria-hidden="true"></span><span class="pulse p2" aria-hidden="true"></span>
-        <span class="pulse p3" aria-hidden="true"></span><span class="pulse p4 v" aria-hidden="true"></span>
-        <span class="pulse ok" aria-hidden="true"></span>
-        <div class="platform" aria-hidden="true"><i></i><i></i><i class="spin"></i></div>
-        <svg class="field3" viewBox="0 0 400 420" aria-hidden="true">
-          <path class="hex" d="M200 10 L370 105 V300 L200 410 L30 300 V105 Z"/>
-          <path class="hex in" d="M200 40 L340 118 V288 L200 380 L60 288 V118 Z"/>
-          <g class="circuit"><path d="M60 150 H110 L130 130 H160"/><path d="M340 170 H290 L270 150 H245"/><path d="M70 260 H120 L140 280"/><path d="M330 250 H282 L262 272"/><path d="M200 18 V48"/></g>
-        </svg>
-        <div class="core3 pop" style="--d:.2s">
-          <svg class="shield" viewBox="0 0 240 262" role="img" aria-label="DNS PRJ112 security shield">
-            <defs>
-              <radialGradient id="pi-sh-glow"><stop offset="0" stop-color="#22d3ee" stop-opacity=".55"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
-              <linearGradient id="pi-sh-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a8a"/><stop offset="1" stop-color="#061433"/></linearGradient>
-            </defs>
-            <ellipse class="glow" cx="120" cy="130" rx="130" ry="140" fill="url(#pi-sh-glow)"/>
-            <g class="body">
-              <path d="M120 12 L216 50 V122 C216 186 175 226 120 250 C65 226 24 186 24 122 V50 Z" fill="url(#pi-sh-body)" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round"/>
-              <path d="M120 30 L200 62 V122 C200 176 166 210 120 230 C74 210 40 176 40 122 V62 Z" fill="none" stroke="rgba(125,211,252,.45)" stroke-width="2"/>
-              <text x="120" y="128" text-anchor="middle" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-size="58" font-weight="800" fill="#ffffff">DNS</text>
-              <text x="120" y="162" text-anchor="middle" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-size="24" font-weight="700" letter-spacing="1" fill="#e0f2ff">PRJ112</text>
-              <path d="M120 176 L142 184 V198 C142 210 132 217 120 221 C108 217 98 210 98 198 V184 Z" fill="none" stroke="#7dd3fc" stroke-width="3"/>
-              <path d="M110 198 L117 205 L131 191" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </g>
-          </svg>
-          <span class="impact" aria-hidden="true"></span>
-        </div>
-        <button type="button" class="tcard bad" style="--d:.4s; --y:100px" aria-expanded="false" data-tip>
-          <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 4.5a4 4 0 0 1 3 6.6M12 4.5a4 4 0 0 0-3 6.6M18.7 16.3a4 4 0 0 1-6.7 1.7M18.7 16.3a4 4 0 0 0-1.6-7.2M5.3 16.3a4 4 0 0 0 6.7 1.7M5.3 16.3a4 4 0 0 1 1.6-7.2"/></svg></span>
-          <span class="nm">malware.example</span>
-          <span class="tip">Listed on a threat feed as a malware download site, so the lookup is answered on the spot and never reaches it.</span>
-        </button>
-        <button type="button" class="tcard bad" style="--d:.6s; --y:190px" aria-expanded="false" data-tip>
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v9a4 4 0 1 1-4-4"/><path d="M9.5 6.5 12 3l2.5 3.5"/></svg></span>
-          <span class="nm">phishing.example</span>
-          <span class="tip">Listed as a phishing page that imitates a sign-in screen to steal passwords.</span>
-        </button>
-        <button type="button" class="tcard bad" style="--d:.8s; --y:280px" aria-expanded="false" data-tip>
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4 L21 19 H3 Z"/><path d="M12 10v4M12 16.6v.4"/></svg></span>
-          <span class="nm">badsite.example</span>
-          <span class="tip">Reported by a feed for command-and-control traffic from infected machines.</span>
-        </button>
-        <button type="button" class="tcard sus" style="--d:1s; --y:370px" aria-expanded="false" data-tip>
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c-4 0-6 3-6 6 0 2 1 3 2 4v3h8v-3c1-1 2-2 2-4 0-3-2-6-6-6z"/><path d="M10 10h.01M14 10h.01M10 19h4"/></svg></span>
-          <span class="nm">suspicious-domain.example</span>
-          <span class="tip">Not on a feed, but registered days ago and shaped like known scams, so other signals look closer.</span>
-        </button>
-        <button type="button" class="tcard good" style="--d:1.6s" aria-expanded="false" data-tip>
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>
-          <span class="nm">safe-site.example</span>
-          <span class="tip">No feed lists it and no other signal is raised, so the lookup is forwarded and the page loads normally.</span>
-        </button>
-        <svg class="cloud c3 pop" style="--d:1.2s" viewBox="0 0 64 40" aria-hidden="true"><path d="M18 36 H50 a10 10 0 0 0 0-20 a14 14 0 0 0-27-3 a11 11 0 0 0-5 23z"/></svg>
-      </div>
-    </section>
-
-    <!-- 4 · AI analysis -->
-    <section class="sc" id="s4" data-dur="10" data-title="AI Analysis"
-             data-text="We detect suspicious patterns using AI/ML."
-             data-hint="Hover to reveal evidence" data-hint-text="Multiple signals are analysed to detect hidden threats." data-icon="bars">
-      <div class="art">
-        <canvas class="sphere pop" style="--d:.3s" width="380" height="380" aria-hidden="true"></canvas>
-        <div class="warn up" style="--d:.15s">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 L22 20 H2 Z"/><path d="M12 10v4.5M12 17v.4"/></svg>
-          <span>xn--paypal-secure.example</span>
-        </div>
-        <svg class="zap" viewBox="0 0 120 60" aria-hidden="true"><path d="M0 8 C30 8 40 30 70 28 S100 44 116 52"/></svg>
-        <div class="signals up" style="--d:.3s">
-          <button type="button" class="row" aria-expanded="false" data-tip>
-            <span class="si"><svg viewBox="0 0 24 24"><path d="M4 7h7M4 12h11M4 17h6"/><circle cx="18" cy="16" r="3"/></svg></span>
-            <span class="k">Domain Pattern</span><span class="v">brand + bait word</span>
-            <span class="why">“paypal” plus “secure” is a classic pattern for fake sign-in pages.</span>
-          </button>
-          <button type="button" class="row" aria-expanded="false" data-tip>
-            <span class="si"><svg viewBox="0 0 24 24"><path d="M5 19L10 5l5 14M7 14h6"/><path d="M17 9h4M19 7v4"/></svg></span>
-            <span class="k">Character Analysis</span><span class="v">punycode (xn--)</span>
-            <span class="why">“xn--” marks an encoded name, which can hide look-alike letters from other alphabets.</span>
-          </button>
-          <button type="button" class="row" aria-expanded="false" data-tip>
-            <span class="si"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span>
-            <span class="k">Entropy Score</span><span class="v ok">human-like</span>
-            <span class="why">The trained model rates how machine-generated a name looks. This one reads as human-made.</span>
-          </button>
-          <button type="button" class="row" aria-expanded="false" data-tip>
-            <span class="si"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 1.5M9 3h6"/></svg></span>
-            <span class="k">Registration Age</span><span class="v">2 days</span>
-            <span class="why">Looked up from the domain registry (RDAP). Most malicious domains are only days or weeks old.</span>
-          </button>
-          <button type="button" class="row" aria-expanded="false" data-tip>
-            <span class="si"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>
-            <span class="k">Behavioural Signals</span><span class="v na">no history</span>
-            <span class="why">Spots software contacting a domain on a regular timer; it needs repeated lookups to judge.</span>
-          </button>
-        </div>
-        <div class="boy b4 pop" style="--d:.2s">
-          <img class="char float" src="{{asset:char-filtering}}" width="300" height="480"
-               alt="The FILTERING team member pointing at the signals">
-        </div>
-        <div class="risk up" style="--d:.45s" aria-label="Risk score: high (illustrative example)">
-          <h3>RISK SCORE</h3>
-          <svg viewBox="0 0 200 116" aria-hidden="true">
-            <defs><linearGradient id="pi-gauge-grad" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset=".5" stop-color="#facc15"/><stop offset=".75" stop-color="#f97316"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>
-            <path d="M14 100 A86 86 0 0 1 186 100" fill="none" stroke="rgba(125,211,252,.12)" stroke-width="18" stroke-linecap="round"/>
-            <path class="arc-fill" d="M14 100 A86 86 0 0 1 186 100"/>
-            <g class="needle"><path d="M100 100 L100 30" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/><circle cx="100" cy="100" r="9" fill="#ffffff"/></g>
-          </svg>
-          <strong>HIGH</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5 · The decision -->
-    <section class="sc" id="s5" data-dur="11" data-title="The Decision"
-             data-text="We allow safe domains and block malicious ones."
-             data-hint="Click to trace request" data-hint-text="See how the final decision is made." data-icon="cursor">
-      <div class="art">
-        <div class="decide">
-          <svg class="streaks" viewBox="0 0 1280 600" aria-hidden="true">
-            <g class="trail red"><path d="M0 560 C220 470 380 380 540 322"/><path d="M0 470 C200 420 380 360 540 316"/><path d="M0 380 C220 360 390 334 540 310"/><path d="M60 600 C260 500 420 400 548 330"/><path d="M0 300 C200 300 380 300 540 304"/></g>
-            <g class="trail green"><path d="M740 304 C900 300 1100 290 1280 280"/><path d="M740 316 C920 330 1100 380 1280 430"/><path d="M736 296 C900 260 1040 190 1110 150"/><path d="M740 324 C900 380 1060 470 1240 600"/></g>
-            <g class="red"><path d="M0 560 C220 470 380 380 540 322"/><path d="M0 470 C200 420 380 360 540 316"/><path d="M0 380 C220 360 390 334 540 310"/><path d="M60 600 C260 500 420 400 548 330"/><path d="M0 300 C200 300 380 300 540 304"/></g>
-            <g class="green"><path d="M740 304 C900 300 1100 290 1280 280"/><path d="M740 316 C920 330 1100 380 1280 430"/><path d="M736 296 C900 260 1040 190 1110 150"/><path d="M740 324 C900 380 1060 470 1240 600"/></g>
-          </svg>
-          <div class="comets" aria-hidden="true"><i class="cm r0"></i><i class="cm r1"></i><i class="cm r2"></i><i class="cm r3"></i><i class="cm r4"></i><i class="cm g0"></i><i class="cm g1"></i><i class="cm g2"></i><i class="cm g3"></i></div>
-          <svg class="hacker" viewBox="0 0 300 300" aria-hidden="true">
-            <defs>
-              <radialGradient id="pi-eye"><stop offset="0" stop-color="#fff1f2"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#ff3b4e" stop-opacity="0"/></radialGradient>
-              <linearGradient id="pi-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f2e"/><stop offset="1" stop-color="#07080e"/></linearGradient>
-            </defs>
-            <path d="M40 300 C40 230 70 196 104 182 C78 160 72 120 84 86 C100 40 150 22 186 44 C220 64 230 110 220 150 C214 168 204 178 194 184 C232 198 262 236 262 300 Z" fill="url(#pi-hood)" stroke="rgba(255,59,78,.35)" stroke-width="2"/>
-            <path d="M104 160 C100 120 116 82 150 78 C184 80 200 118 194 160 C184 178 166 186 150 186 C132 186 114 178 104 160 Z" fill="#020205"/>
-            <g class="eyes"><ellipse cx="132" cy="128" rx="20" ry="13" fill="url(#pi-eye)"/><ellipse cx="170" cy="128" rx="20" ry="13" fill="url(#pi-eye)"/></g>
-            <path d="M70 268 H230 L214 236 H86 Z" fill="#0b1120" stroke="rgba(255,59,78,.45)"/>
-          </svg>
-          <span class="skull k1" aria-hidden="true">☠</span><span class="skull k2" aria-hidden="true">☠</span>
-          <span class="skull k3" aria-hidden="true">☠</span><span class="skull k4" aria-hidden="true">☠</span>
-          <span class="skull k5" aria-hidden="true">☠</span>
-          <div class="platform p5" aria-hidden="true"><i></i><i></i><i class="spin"></i></div>
-          <div class="core5 pop" style="--d:.1s">
-            <span class="eval-ring" aria-hidden="true"></span>
-            <svg class="shield" viewBox="0 0 240 262" role="img" aria-label="DNS PRJ112 security shield">
-              <ellipse class="glow" cx="120" cy="130" rx="130" ry="140" fill="url(#pi-sh-glow)"/>
-              <g class="body">
-                <path d="M120 12 L216 50 V122 C216 186 175 226 120 250 C65 226 24 186 24 122 V50 Z" fill="url(#pi-sh-body)" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round"/>
-                <path d="M120 30 L200 62 V122 C200 176 166 210 120 230 C74 210 40 176 40 122 V62 Z" fill="none" stroke="rgba(125,211,252,.45)" stroke-width="2"/>
-                <text x="120" y="128" text-anchor="middle" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-size="58" font-weight="800" fill="#ffffff">DNS</text>
-                <text x="120" y="162" text-anchor="middle" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-size="24" font-weight="700" letter-spacing="1" fill="#e0f2ff">PRJ112</text>
-                <path d="M120 176 L142 184 V198 C142 210 132 217 120 221 C108 217 98 210 98 198 V184 Z" fill="none" stroke="#7dd3fc" stroke-width="3"/>
-                <path d="M110 198 L117 205 L131 191" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </g>
-            </svg>
-          </div>
-          <div class="browser5 pop" style="--d:.5s" aria-hidden="true">
-            <div class="chrome"><i></i><i></i><i></i><b></b></div>
-            <div class="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div>
-          </div>
-          <button type="button" class="req vp block" data-verdict="block" data-name="malware.example">
-            <span class="vi"><svg viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8"/></svg></span>Blocked
-          </button>
-          <button type="button" class="req vp allow" data-verdict="allow" data-name="safe-site.example">
-            <span class="vi"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.8 3.8 7.2-8"/></svg></span>Allowed
-          </button>
-          <div class="mover" aria-hidden="true"></div>
-          <p class="sr-status" aria-live="polite"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6 · Guardian orbit: the finale -->
-    <section class="sc" id="s6" data-dur="0" data-title="Secure by design"
-             data-text="Every lookup checked. Every decision explained.">
-      <!-- Illustrative names circle the shield; each one is judged as it passes in front. -->
-      <div class="orbit pop" style="--d:.05s" aria-hidden="true">
-        <span class="halo"></span>
-        <span class="sweep"></span>
-        <span class="track"></span>
-        <span class="ping"></span><span class="ping"></span><span class="ping"></span>
-        <div class="core">
-          <svg class="shield" viewBox="0 0 240 262">
-            <ellipse class="glow" cx="120" cy="130" rx="130" ry="140" fill="url(#pi-sh-glow)"/>
-            <g class="body">
-              <path d="M120 12 L216 50 V122 C216 186 175 226 120 250 C65 226 24 186 24 122 V50 Z" fill="url(#pi-sh-body)" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round"/>
-              <path d="M120 30 L200 62 V122 C200 176 166 210 120 230 C74 210 40 176 40 122 V62 Z" fill="none" stroke="rgba(125,211,252,.35)" stroke-width="1.5"/>
-              <text x="120" y="128" text-anchor="middle" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-size="58" font-weight="800" fill="#ffffff">DNS</text>
-              <text x="120" y="162" text-anchor="middle" font-family="Cascadia Code, Consolas, monospace" font-size="22" font-weight="700" letter-spacing="4" fill="#bae6fd">PRJ112</text>
-              <path d="M102 192 L115 205 L140 180" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-            </g>
-          </svg>
-        </div>
-        <span class="oc ok">docs.example</span>
-        <span class="oc bad">phish-login.example</span>
-        <span class="oc ok extra">news.example</span>
-        <span class="oc bad extra">x7qk2vd9.example</span>
-        <span class="oc ok">mail.example</span>
-        <span class="oc bad">paypa1.example</span>
-        <span class="oc ok extra">shop.example</span>
-        <span class="oc bad extra">malware-host.example</span>
-      </div>
-
-      <div class="title">
-        <h1 aria-label="DNS Filtering Service">
-          <span class="w" style="--d:.55s">DNS</span>
-          <span class="w" style="--d:.7s">FILTERING</span>
-          <span class="w" style="--d:.85s">SERVICE</span>
-        </h1>
-        <p class="tagline up" style="--d:1.25s"><span class="code">PRJ112</span>Smarter Detection. Safer Connections.</p>
-        <ul class="feats" aria-label="What it checks">
-          <li class="up" style="--d:1.45s"><i class="f-c"></i>Live threat feeds</li>
-          <li class="up" style="--d:1.55s"><i class="f-b"></i>ML domain analysis</li>
-          <li class="up" style="--d:1.65s"><i class="f-a"></i>Look-alike detection</li>
-          <li class="up" style="--d:1.75s"><i class="f-g"></i>Explainable verdicts</li>
-        </ul>
-      </div>
-      <div class="up" style="--d:1.95s; text-align:center">
-        <button type="button" class="cta" data-close data-primary><span>ENTER SECURELY</span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
-      </div>
-    </section>
-
+    <p class="pi-gate-n">16 seconds · starts on its own in <span class="pi-count">5</span></p>
   </div>
 
-  <!-- footer ------------------------------------------------------------------>
-  <footer class="foot">
-    <!-- Invisible: keeps the footer exactly as tall as the earlier caption, so
-         the finale's layout is unchanged; the hint sits on top of it. -->
-    <div class="ghost" aria-hidden="true"><h2><span class="num">06</span>Secure by design</h2><p>Every lookup checked. Every decision explained.</p></div>
-    <div class="hint" aria-hidden="true">
-      <span class="hi">
-        <svg viewBox="0 0 24 24">
-          <g data-i="mouse"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/></g>
-          <g data-i="hand"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 9.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L5 15.5a1.5 1.5 0 0 1 2.3-1.9L9 15"/></g>
-          <g data-i="search"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></g>
-          <g data-i="bars"><path d="M5 20V13M10 20V8M15 20v-9M20 20V4"/></g>
-          <g data-i="cursor"><path d="M6 4l12 7-5.2 1.3L10.5 18z"/><path d="M4 2.5 2.5 1M8 1.5V0M2 7H.5"/></g>
-        </svg>
-      </span>
-      <div><b class="ht"></b><span class="hx"></span></div>
-    </div>
-    <nav class="nav" aria-label="Intro scenes">
-      <button type="button" class="ctl" data-prev aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <div class="segs"></div>
-      <button type="button" class="ctl" data-play aria-label="Pause"><svg viewBox="0 0 24 24"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5l11 7-11 7z" style="display:none"/></svg></button>
-      <button type="button" class="ctl" data-next aria-label="Next scene"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    </nav>
-  </footer>
+  <!-- On-screen information, only where the story needs it. -->
+  <p class="pi-alert" aria-hidden="true"><i></i><span>Unknown signal on the network</span><b class="pi-corrupt">0</b><span>connections corrupted</span></p>
+  <p class="pi-chapter" aria-hidden="true">The Digital Guardians</p>
+  <div class="pi-roles" aria-hidden="true">
+    <div class="pi-role"><b>The Network Guardian</b><span>DNS · every lookup passes through it</span><em>DNS proxy · udp/5353 · forwards safe queries upstream</em></div>
+    <div class="pi-role"><b>The Intelligence Guardian</b><span>Filtering · threat feeds + machine learning</span><em>ti · nrd · typosquat · dga · beaconing · rdap</em></div>
+    <div class="pi-role"><b>The Security Guardian</b><span>Service · enforces every verdict</span><em>risk ≥ 0.80 → blocked · answered NXDOMAIN</em></div>
+  </div>
+  <!-- The first particle is a DNS query. -->
+  <p class="pi-qtag" aria-hidden="true"><span>query</span>where is <b>paypa1-secure-login.example</b> ?</p>
 
-  <!-- The team dashes across as the intro lifts away. -->
-  <img class="runners" src="{{asset:team-run}}" width="780" height="388" alt="" aria-hidden="true">
+  <!-- The console's own pipeline, lit as each request is decided. -->
+  <ol class="pi-rail" aria-hidden="true">
+    <li>Query</li><li>Signals</li><li>Aggregation</li><li>Verdict</li><li>Enforcement</li>
+  </ol>
+
+  <!-- How the first attack was judged: the engine's weighted mean, worked. -->
+  <div class="pi-card" aria-hidden="true">
+    <p class="pi-card-h">Decision <b>paypa1-secure-login.example</b></p>
+    <ol>
+      <li><span>Threat feed</span><i>listed as phishing</i><b>1.00</b><em>×1.0</em></li>
+      <li><span>Domain age</span><i>registered 2 days ago</i><b>0.90</b><em>×0.4</em></li>
+      <li><span>Look-alike</span><i>one character from paypal</i><b>0.95</b><em>×0.5</em></li>
+      <li><span>DGA model</span><i>reads human-written</i><b>0.20</b><em>×0.5</em></li>
+      <li class="off"><span>Beaconing</span><i>no history yet</i><b>–</b><em>not counted</em></li>
+    </ol>
+    <p class="pi-card-r"><span>Weighted risk</span><b>0.81</b><span class="vs">≥ 0.80 block line</span></p>
+    <p class="pi-card-v"><b>BLOCK</b> answered NXDOMAIN · the page never loads</p>
+  </div>
+
+  <!-- Names on the corrupted links, during the invasion. -->
+  <div class="pi-tags" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <!-- What the resolver writes as requests meet the shield. -->
+  <div class="pi-log" aria-hidden="true">
+    <p class="pi-log-h"><span>Resolver log</span><span>query · answer</span></p>
+    <ol></ol>
+  </div>
+
+  <p class="pi-meter" aria-hidden="true"><span>Requests checked <b class="pi-seen">0</b></span><span class="no">Blocked <b class="pi-blocked">0</b></span><span class="ok">Let through <b class="pi-passed">0</b></span></p>
+  <p class="pi-sub" aria-live="polite"></p>
+
+  <!-- The reveal, and the way in. -->
+  <section class="pi-end">
+    <svg class="pi-logo" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+      <circle cx="6" cy="14" r="3.5"/><path d="M14 3v22"/><circle cx="22" cy="14" r="3.5"/>
+    </svg>
+    <h1 id="pi-title">DNS Filtering Service</h1>
+    <p class="pi-tag">Protection before connection.</p>
+    <p class="pi-what">PRJ112 checks every domain name your devices look up, using threat-intelligence feeds and machine learning, and blocks the dangerous ones before a connection is ever made.</p>
+    <p class="pi-checks"><span>Threat feeds</span><span>Domain age</span><span>Look-alike</span><span>DGA model</span><span>Beaconing</span><span>RDAP</span></p>
+    <p class="pi-credit">PRJ112 · Before the threat reaches you, we stand in its way.</p>
+    <p class="pi-live" hidden><i></i><span></span></p>
+    <div class="pi-actions">
+      <button type="button" class="pi-cta" data-close data-primary>Continue to sign in</button>
+      <button type="button" class="pi-link" data-replay>Watch again</button>
+    </div>
+  </section>
+
+  <header class="pi-bar">
+    <span class="pi-mark">PRJ112</span>
+    <span class="pi-tools">
+      <button type="button" class="pi-link" data-sound aria-pressed="false">Sound off</button>
+      <button type="button" class="pi-link" data-close>Skip intro</button>
+    </span>
+  </header>
+  <p class="pi-fine">Illustration with example traffic. Only the status line on the last screen is read live from this server.</p>
 </div>

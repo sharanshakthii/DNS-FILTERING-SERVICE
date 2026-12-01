@@ -705,34 +705,34 @@
   }
 
   /* ===================================================================
-     Theme layer — "graphite".
+     Theme layer — "petrol and chalk".
 
-     A neutral graphite surface with a single blue accent, used only for
-     what can be acted on: buttons, focus, the selected row, the brand
-     mark. Verdict hues (allow / flag / block) appear only where they carry
-     the verdict, muted. No gradients, glows or ambient motion; the only
+     A deep petrol surface with chalk ink. Chalk is also the accent, used
+     for what can be acted on: buttons, focus, the selected row, the brand
+     mark. Colour is reserved for verdicts (allow / flag / block), so a hue
+     on screen always means a decision. No gradients, glows or ambient motion; the only
      movement left is the console's own functional motion defined above.
      =================================================================== */
 
   :root {
-    --ground:   #0b0c0f;
-    --panel:    #121317;
-    --raised:   #1a1c21;
-    --sunken:   #0e0f13;
-    --hairline: #23262d;
-    --hairline-bright: #30343c;
+    --ground:   #071316;
+    --panel:    #0c2126;
+    --raised:   #12292f;
+    --sunken:   #0a1a1e;
+    --hairline: #1b3a41;
+    --hairline-bright: #2a545e;
 
-    --ink:      #eceef2;
-    --ink-soft: #b9bec8;
-    --ink-dim:  #7f8693;
+    --ink:      #eef0e6;
+    --ink-soft: #b9c9c6;
+    --ink-dim:  #7f9a99;
 
-    --allow:   #3fae7c;
-    --flag:    #c99a3c;
-    --block:   #d0564d;
-    --unknown: #7f8693;
+    --allow:   #5fe0a8;
+    --flag:    #ffb547;
+    --block:   #ff6250;
+    --unknown: #7f9a99;
 
-    --signal:  #4f7df3;            /* the accent */
-    --signal-soft: rgba(79, 125, 243, .14);
+    --signal:  #eef0e6;            /* the accent */
+    --signal-soft: rgba(238, 240, 230, .14);
 
     --r: 8px;
     --radius-lg: 12px;
@@ -744,22 +744,22 @@
 
   body { background: var(--ground); font-size: 14px; }
 
-  ::selection { background: rgba(79, 125, 243, .35); color: #fff; }
+  ::selection { background: #eef0e6; color: #071316; }
 
-  * { scrollbar-width: thin; scrollbar-color: #30343c transparent; }
+  * { scrollbar-width: thin; scrollbar-color: #2a545e transparent; }
   *::-webkit-scrollbar { width: 8px; height: 8px; }
-  *::-webkit-scrollbar-thumb { background: #30343c; border-radius: 8px; }
+  *::-webkit-scrollbar-thumb { background: #2a545e; border-radius: 8px; }
   *::-webkit-scrollbar-track { background: transparent; }
 
   :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
 
   /* -- background network: present, but barely ----------------------- */
 
-  .bg-graph { opacity: .45; }
-  .bg-edges line { stroke: #2a2e36; opacity: .5; }
-  .bg-nodes .bg-node { fill: #3a3f49; opacity: .6; }
+  .bg-graph { display: none; }   /* the surface is plain: no ambient network */
+  .bg-edges line { stroke: #1b3a41; opacity: .5; }
+  .bg-nodes .bg-node { fill: #35626c; opacity: .6; }
   .bg-nodes-flag { filter: none; }
-  .bg-nodes-flag .bg-node--flag { fill: #4a515d; opacity: .6; }
+  .bg-nodes-flag .bg-node--flag { fill: #35626c; opacity: .6; }
 
   /* -- intro ----------------------------------------------------------- */
 
@@ -774,10 +774,10 @@
               letter-spacing: -0.02em; color: var(--ink); }
   #intro .brand-mark { width: 44px; height: 44px; margin: 0 auto 16px; }
   #skip {
-    background: var(--signal); color: #fff; border: 1px solid var(--signal);
+    background: var(--signal); color: var(--ground); border: 1px solid var(--signal);
     font-weight: 600; padding: 9px 18px; border-radius: var(--r);
   }
-  #skip:hover { background: #6189f5; border-color: #6189f5; }
+  #skip:hover { background: #ffffff; border-color: #ffffff; }
 
   /* -- brand mark: static ---------------------------------------------- */
 
@@ -788,10 +788,26 @@
   .brand-mark .arm { opacity: .55; }
   .brand-mark .blip { fill: var(--signal); }
 
+  /* -- brand: a name goes in, the filter stands, a verdict comes out ---- */
+
+  .brand-mark .mk-in { fill: var(--ink-dim); }
+  .brand-mark .mk-gate { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  .brand-mark .mk-out { fill: var(--allow); }
+
+  /* Display type, shared with the sign-in page and its intro. */
+  header h1, #intro h1 {
+    font-family: "Bahnschrift", "DIN Alternate", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+    font-stretch: 78%; font-weight: 700; text-transform: uppercase; letter-spacing: .01em;
+  }
+  header h1 { font-size: 21px; }
+  #intro h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1; }
+  #skip { border-radius: 999px; padding: 10px 22px; }
+  #skip:hover { background: #fff; border-color: #fff; }
+
   /* -- header ----------------------------------------------------------- */
 
   header {
-    background: #0e0f13;
+    background: #0a1a1e;
     -webkit-backdrop-filter: none; backdrop-filter: none;
     border-bottom: 1px solid var(--hairline);
     padding: 12px 24px;
@@ -801,7 +817,7 @@
     flex-direction: row; justify-content: flex-start;
     text-align: left; gap: 12px;
   }
-  header h1 { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
+  header h1 { font-size: 21px; line-height: 1.1; color: var(--ink); }
   header .tagline {
     display: block; font: 600 10px var(--mono);
     letter-spacing: .12em; text-transform: uppercase;
@@ -814,14 +830,14 @@
     background: transparent; border-color: var(--hairline-bright);
   }
   .pill .dot { width: 7px; height: 7px; }
-  .pill.ok   { color: var(--allow); border-color: rgba(63, 174, 124, .35); }
-  .pill.warn { color: var(--flag);  border-color: rgba(201, 154, 60, .4); }
-  .pill.bad  { color: var(--block); border-color: rgba(208, 86, 77, .45); }
+  .pill.ok   { color: var(--allow); border-color: rgba(95, 224, 168, .35); }
+  .pill.warn { color: var(--flag);  border-color: rgba(255, 181, 71, .4); }
+  .pill.bad  { color: var(--block); border-color: rgba(255, 98, 80, .45); }
 
   /* -- the pipeline rail -------------------------------------------- */
 
-  .rail .track { stroke: #2f333b; stroke-width: 1.5; }
-  .rail .node  { fill: var(--ground); stroke: #3a3f49; stroke-width: 1.5; }
+  .rail .track { stroke: #2a545e; stroke-width: 1.5; }
+  .rail .node  { fill: var(--ground); stroke: #35626c; stroke-width: 1.5; }
   .rail .label { fill: var(--ink-dim); font: 500 10px var(--sans); }
   .rail .stage.lit .node { stroke: var(--signal); fill: var(--signal-soft); }
   .rail .stage.lit .label { fill: var(--ink-soft); }
@@ -856,20 +872,20 @@
     padding: 7px 11px;
     box-shadow: none;
   }
-  input:hover, select:hover { border-color: #3a3f49; }
+  input:hover, select:hover { border-color: #35626c; }
   input:focus, select:focus {
     border-color: var(--signal);
-    box-shadow: 0 0 0 3px rgba(79, 125, 243, .2);
+    box-shadow: 0 0 0 3px rgba(238, 240, 230, .2);
     outline: none;
   }
-  input::placeholder { color: #5d636e; }
+  input::placeholder { color: #5f7c7b; }
 
   button { background: var(--raised); color: var(--ink); font-weight: 600; }
-  button:hover { background: #22252b; border-color: #3a3f49; }
+  button:hover { background: #173338; border-color: #35626c; }
   button:active { transform: none; }
 
-  #lookup-go, #refresh { background: var(--signal); border-color: var(--signal); color: #fff; }
-  #lookup-go:hover, #refresh:hover { background: #6189f5; border-color: #6189f5; }
+  #lookup-go, #refresh { background: var(--signal); border-color: var(--signal); color: var(--ground); }
+  #lookup-go:hover, #refresh:hover { background: #ffffff; border-color: #ffffff; }
 
   .controls { padding: 10px 16px; gap: 10px; }
 
@@ -906,13 +922,13 @@
   /* -- activity feed ---------------------------------------------------- */
 
   .feed { max-height: 520px; }
-  .row { border-bottom: 1px solid #1a1c21; }
+  .row { border-bottom: 1px solid #12292f; }
   .row:nth-child(even) { background: transparent; }
-  .row:hover { background: #16181d; }
+  .row:hover { background: #0f262b; }
   .row:active { transform: none; }
   .row[aria-selected="true"] {
     background: var(--signal-soft);
-    box-shadow: inset 0 0 0 1px rgba(79, 125, 243, .35);
+    box-shadow: inset 0 0 0 1px rgba(238, 240, 230, .35);
   }
   .row .edge { opacity: .8; }
   .row .name { color: var(--ink); }
@@ -921,9 +937,9 @@
     font-size: 10.5px; font-weight: 650; letter-spacing: .05em;
     padding: 2px 8px; border-radius: 5px;
   }
-  .badge.ALLOW { background: rgba(63, 174, 124, .08);  border-color: rgba(63, 174, 124, .4); }
-  .badge.FLAG  { background: rgba(201, 154, 60, .08);  border-color: rgba(201, 154, 60, .45); }
-  .badge.BLOCK { background: rgba(208, 86, 77, .09);   border-color: rgba(208, 86, 77, .5); }
+  .badge.ALLOW { background: rgba(95, 224, 168, .08);  border-color: rgba(95, 224, 168, .4); }
+  .badge.FLAG  { background: rgba(255, 181, 71, .08);  border-color: rgba(255, 181, 71, .45); }
+  .badge.BLOCK { background: rgba(255, 98, 80, .09);   border-color: rgba(255, 98, 80, .5); }
   .badge.bloom { box-shadow: none; }
   .badge.state-detected { color: var(--signal); background: var(--signal-soft); }
 
@@ -933,7 +949,7 @@
            border-color: var(--hairline-bright); }
   .slot { border-right-color: var(--hairline); }
   .slot .fill { opacity: .7; }
-  .gate { background: #4a505b; }
+  .gate { background: #4a7680; }
   .gate.hit, .gate.hit b { color: var(--ink-soft); }
   .gate.hit { background: var(--ink-soft); }
 
@@ -953,8 +969,8 @@
   .module-name { font-weight: 600; color: var(--ink); }
 
   .summary {
-    background: rgba(79, 125, 243, .07);
-    border: 1px solid rgba(79, 125, 243, .22);
+    background: rgba(238, 240, 230, .07);
+    border: 1px solid rgba(238, 240, 230, .22);
     border-left: 3px solid var(--signal);
     border-radius: var(--r);
   }
@@ -963,13 +979,51 @@
 
   fieldset { border-radius: 10px; background: transparent; }
   .note { border-left-color: var(--hairline-bright); }
-  .alert { border-radius: var(--r); margin: 10px; border: 1px solid rgba(208, 86, 77, .3); }
+  .alert { border-radius: var(--r); margin: 10px; border: 1px solid rgba(255, 98, 80, .3); }
   .empty strong { color: var(--ink); }
   .empty code { border-radius: 6px; background: var(--sunken); }
 
   /* Break at spaces; split only long unbroken values such as JSON. */
   .kv { grid-template-columns: max-content minmax(0, 1fr); }
   .kv dd, .features dd { min-width: 0; word-break: normal; overflow-wrap: anywhere; }
+
+  /* -- wide screens: three working columns ---------------------------------
+     From 1560px the console stops being a centred strip. The left stack
+     splits in two (overview | the activity feed, full height), the right
+     stack keeps the investigation in view while the feed scrolls, and the
+     page uses the screen edge to edge, aligned with the header. Narrower
+     screens keep the layout above, unchanged. */
+  @media (min-width: 1560px) {
+    main {
+      max-width: none;
+      grid-template-columns: minmax(0, 2.35fr) minmax(400px, 1.15fr);
+      gap: 18px;
+      padding: 18px 22px 40px;
+    }
+    main > .stack:first-child {
+      grid-template-columns: minmax(300px, .78fr) minmax(460px, 1.3fr);
+      grid-template-rows: auto auto auto 1fr;
+      grid-template-areas: "sum feed" "check feed" "dev feed" ". feed";
+      column-gap: 18px; row-gap: 16px;
+      align-items: start;
+    }
+    main > .stack:first-child > section[aria-label="Summary"] { grid-area: sum; }
+    main > .stack:first-child > section[aria-label="Activity"] { grid-area: feed; }
+    main > .stack:first-child > section[aria-label="Check a domain"] { grid-area: check; }
+    main > .stack:first-child > section[aria-label="Devices needing attention"] { grid-area: dev; }
+
+    /* the overview tiles: two per row in the narrower column */
+    main > .stack:first-child .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    main > .stack:first-child .stats > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+    /* the feed runs the height of the screen */
+    main > .stack:first-child .feed { max-height: calc(100vh - 230px); min-height: 420px; }
+
+    /* the investigation stays beside the feed while it scrolls */
+    main > .stack:last-child { position: sticky; top: 76px; align-self: start;
+                               max-height: calc(100vh - 92px); overflow-y: auto; }
+    #trace > p.dim:only-child { padding: 22px 16px; }
+  }
 
   @media (max-width: 560px) {
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1002,12 +1056,12 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="brandgrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4f7df3"></stop>
-      <stop offset="1" stop-color="#4f7df3"></stop>
+      <stop offset="0" stop-color="#eef0e6"></stop>
+      <stop offset="1" stop-color="#eef0e6"></stop>
     </linearGradient>
     <radialGradient id="sweepfade" cx="20" cy="21" r="9" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#4f7df3" stop-opacity=".05"></stop>
-      <stop offset="1" stop-color="#4f7df3" stop-opacity=".55"></stop>
+      <stop offset="0" stop-color="#eef0e6" stop-opacity=".05"></stop>
+      <stop offset="1" stop-color="#eef0e6" stop-opacity=".55"></stop>
     </radialGradient>
   </defs>
 </svg>
@@ -1236,12 +1290,7 @@
 <!-- ===== Intro: the rail draws itself, then takes its post ============ -->
 <div id="intro" role="dialog" aria-label="Introduction">
   <div class="card">
-    <svg class="brand-mark" viewBox="0 0 40 42" aria-hidden="true" focusable="false">
-        <path class="shield" d="M20 3 L35 9 V20 C35 29 28.5 35.5 20 39 C11.5 35.5 5 29 5 20 V9 Z"></path>
-        <circle class="ring" cx="20" cy="21" r="9" opacity=".55"></circle>
-        <g class="arm"><path d="M20 21 L20 12 A9 9 0 0 1 28.4 17.8 Z" fill="url(#sweepfade)"></path></g>
-        <circle class="blip" cx="24.5" cy="16.5" r="1.6"></circle>
-      </svg>
+    <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle class="mk-in" cx="6" cy="14" r="3.5"></circle><path class="mk-gate" d="M14 3v22"></path><circle class="mk-out" cx="22" cy="14" r="3.5"></circle></svg>
     <h1 align="center">DNS filtering console</h1>
     <p class="soft">Every query is scored by independent signals, combined into
        one risk decision, and recorded with the reasoning behind it.</p>
@@ -1255,12 +1304,7 @@
 
   <header>
     <div>
-      <svg class="brand-mark" viewBox="0 0 40 42" aria-hidden="true" focusable="false">
-        <path class="shield" d="M20 3 L35 9 V20 C35 29 28.5 35.5 20 39 C11.5 35.5 5 29 5 20 V9 Z"></path>
-        <circle class="ring" cx="20" cy="21" r="9" opacity=".55"></circle>
-        <g class="arm"><path d="M20 21 L20 12 A9 9 0 0 1 28.4 17.8 Z" fill="url(#sweepfade)"></path></g>
-        <circle class="blip" cx="24.5" cy="16.5" r="1.6"></circle>
-      </svg>
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle class="mk-in" cx="6" cy="14" r="3.5"></circle><path class="mk-gate" d="M14 3v22"></path><circle class="mk-out" cx="22" cy="14" r="3.5"></circle></svg>
       <div>
         <h1>DNS filtering console</h1>
         <span class="tagline">PRJ_112 &middot; threat-intelligence DNS filter</span>
@@ -1490,9 +1534,9 @@ function buildRail(host, width, height) {
       aria-label="Pipeline: ${STAGES.join(", ")}">
       <defs>
         <linearGradient id="sweepgrad" x1="0" x2="1">
-          <stop offset="0"  stop-color="#4f7df3" stop-opacity="0"></stop>
-          <stop offset=".5" stop-color="#4f7df3" stop-opacity=".5"></stop>
-          <stop offset="1"  stop-color="#4f7df3" stop-opacity="0"></stop>
+          <stop offset="0"  stop-color="#eef0e6" stop-opacity="0"></stop>
+          <stop offset=".5" stop-color="#eef0e6" stop-opacity=".5"></stop>
+          <stop offset="1"  stop-color="#eef0e6" stop-opacity="0"></stop>
         </linearGradient>
       </defs>
       <line class="track" x1="${pad}" y1="${y}" x2="${pad + span}" y2="${y}"></line>
