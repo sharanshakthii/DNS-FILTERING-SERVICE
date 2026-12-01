@@ -17,7 +17,7 @@ import pytest
 from config.settings import Settings
 from engine.decision import DecisionEngine
 from engine.modules.base import DetectionModule, ModuleScore
-from proxy.dns_proxy import DNSProxy, JsonFormatter
+from proxy.dns_proxy import DNSProxy
 from proxy.upstream import UpstreamError, UpstreamResolver, UpstreamTimeout
 from proxy.packet import parse_query
 from proxy.timing import Stopwatch

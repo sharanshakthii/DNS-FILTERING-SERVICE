@@ -14,7 +14,7 @@ import pytest
 
 from config.settings import Settings
 from engine.decision import DecisionEngine
-from engine.modules.base import DetectionModule, ModuleScore
+from engine.modules.base import DetectionModule
 from engine.modules.null import FixedScoreModule
 from proxy.dns_proxy import DNSProxy
 from proxy.enforce import BlockResponder

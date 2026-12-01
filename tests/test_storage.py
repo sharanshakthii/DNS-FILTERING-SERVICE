@@ -12,7 +12,7 @@ import time
 import pytest
 
 from storage.db import Database, StorageError, SCHEMA_VERSION
-from storage.models import EvidenceRow, QueryRecord, hash_client
+from storage.models import QueryRecord, hash_client
 from storage.writer import AsyncRecorder, NullRecorder
 
 

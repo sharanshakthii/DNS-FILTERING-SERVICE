@@ -33,7 +33,6 @@ from config.settings import Settings
 from .packet import (
     MalformedQuery,
     Query,
-    RCODE_NXDOMAIN,
     RCODE_SERVFAIL,
     build_formerr,
     build_response,

@@ -54,10 +54,8 @@ from experiments.harness import (  # noqa: E402
 from experiments.latency import (  # noqa: E402
     DEFAULT_REPEATS,
     DEFAULT_WARMUP,
-    Distribution,
     added_latency,
     collect,
-    discard_warmup,
     summarise_phases,
     time_engine,
 )

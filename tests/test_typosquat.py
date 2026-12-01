@@ -17,7 +17,6 @@ from config.settings import Settings
 from engine.decision import DecisionEngine
 from engine.modules import REGISTRY
 from engine.modules.base import (
-    STATUS_ERROR,
     STATUS_OK,
     STATUS_UNAVAILABLE,
     QueryContext,

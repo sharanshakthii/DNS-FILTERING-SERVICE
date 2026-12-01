@@ -12,8 +12,7 @@ import time
 import pytest
 
 from proxy.packet import HEADER_LEN, parse_query
-from proxy.upstream import (UpstreamError, UpstreamResolver, UpstreamTimeout,
-                            is_truncated)
+from proxy.upstream import (UpstreamError, UpstreamResolver, is_truncated)
 from tests.test_packet import make_query
 from tests.test_proxy_integration import ask, start_proxy
 

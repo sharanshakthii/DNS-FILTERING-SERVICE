@@ -31,7 +31,6 @@ from __future__ import annotations
 import argparse
 import socket
 import struct
-import sys
 import time
 
 RCODES = {0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL", 3: "NXDOMAIN",

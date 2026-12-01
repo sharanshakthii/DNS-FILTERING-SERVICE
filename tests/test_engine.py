@@ -21,7 +21,6 @@ from engine.modules.base import (
     STATUS_OK,
     STATUS_SKIPPED,
     DetectionModule,
-    ModuleResult,
     ModuleScore,
     QueryContext,
 )

@@ -32,7 +32,6 @@ from engine.modules.base import (
     STATUS_SKIPPED,
     DetectionModule,
     ModuleResult,
-    ModuleScore,
     QueryContext,
 )
 from engine.modules.null import FixedScoreModule, NullModule
