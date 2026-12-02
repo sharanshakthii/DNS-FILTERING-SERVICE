@@ -1,5 +1,0 @@
-mode,case,queries_stored,queries_with_upstream,upstream_received_at_stub,total_count,total_min,total_p50,total_p90,total_p99,total_max,total_mean,total_stdev,added_count,added_min,added_p50,added_p90,added_p99,added_max,added_mean,added_stdev
-B,baseline_no_modules,300,300,300,280,0.585,1.015,1.32,1.84,2.033,1.0283,0.2195,280,0.173,0.26,0.351,0.557,0.842,0.2686,0.0736
-B,all_modules_allow,300,300,300,280,1.238,2.038,2.719,13.082,23.045,2.2907,1.7626,280,0.621,1.202,1.693,11.855,21.361,1.4421,1.671
-B,enforced_block,300,0,0,280,0.188,0.56,1.274,2.583,3.364,0.7017,0.4838,280,0.188,0.56,1.274,2.583,3.364,0.7017,0.4838
-B,module_unavailable,300,300,300,280,0.88,1.408,1.837,2.473,3.617,1.4614,0.32,280,0.347,0.65,0.885,1.279,2.883,0.6912,0.2094
