@@ -189,6 +189,12 @@ class DGAModule(DetectionModule):
                 raise
         return self._model
 
+    def warm_up(self) -> None:
+        try:
+            self.model
+        except ModelUnavailable:
+            pass                    # reported per query by evaluate()
+
     def evaluate(self, ctx: QueryContext) -> ModuleScore:
         model = self.model          # raises ModelUnavailable if absent
 

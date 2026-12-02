@@ -33,7 +33,6 @@ from config.settings import Settings
 from .packet import (
     MalformedQuery,
     Query,
-    RCODE_NXDOMAIN,
     RCODE_SERVFAIL,
     build_formerr,
     build_response,
@@ -263,14 +262,17 @@ class DNSProxy:
             # Deliberately returns before upstream.forward: an enforced block
             # must not leak the queried name to the upstream resolver, which
             # would defeat the point of blocking it.
-            log.info("blocked %s (%s, score=%.3f) with %s",
-                     query.question.qname, decision["verdict"],
-                     decision["score"], rcode_name)
+            # Recorded before the log line: the client already has its reply,
+            # and on a host where console or file writes are slow the log
+            # would otherwise be counted as filtering latency.
             self._record(query, addr, decision["verdict"], stopwatch,
                          score=decision["score"],
                          evidence=decision["evidence"],
                          explanation=decision.get("explanation"),
                          rcode=rcode_name, transport=transport)
+            log.info("blocked %s (%s, score=%.3f) with %s",
+                     query.question.qname, decision["verdict"],
+                     decision["score"], rcode_name)
             return
 
         try:
@@ -530,6 +532,15 @@ def build_engine(settings: Settings):
         # construct bare. Keeps REGISTRY a plain name-to-class map.
         factory = getattr(cls, "from_settings", None)
         modules.append(factory(settings) if factory else cls())
+
+    # Load the PSL and module models now, not inside the first query's 50 ms
+    # budget: a cold PSL parse alone takes hundreds of milliseconds and would
+    # skip every module after the first one that touches it.
+    if getattr(settings, "psl_mode", "off") != "off":
+        from feeds import psl
+        psl.load()
+    for module in modules:
+        module.warm_up()
 
     aggregator = RiskAggregator.from_settings(settings)
     allowlist = Allowlist.from_settings(settings)

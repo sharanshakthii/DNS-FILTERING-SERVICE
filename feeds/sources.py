@@ -37,11 +37,14 @@ class LocalFileSource(FeedSource):
     def _read(self) -> str:
         if not self.path.exists():
             raise FileNotFoundError(f"feed file not found: {self.path}")
+        # utf-8-sig drops a byte-order mark, which Windows editors and
+        # PowerShell's Out-File add; read as plain utf-8 it is glued to the
+        # first entry, which then fails validation and is silently lost.
         if self.path.suffix == ".gz":
-            with gzip.open(self.path, "rt", encoding="utf-8",
+            with gzip.open(self.path, "rt", encoding="utf-8-sig",
                            errors="replace") as handle:
                 return handle.read()
-        return self.path.read_text(encoding="utf-8", errors="replace")
+        return self.path.read_text(encoding="utf-8-sig", errors="replace")
 
 
 class HttpFeedSource(FeedSource):
